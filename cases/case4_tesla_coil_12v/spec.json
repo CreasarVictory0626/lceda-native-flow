@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Case4_Tesla_Coil_12V",
+  "description": "实战案例 4：12V 1.65A 充电宝供电甜点区安全特斯拉线圈驱动板（Slayer Exciter + IRF540N 100V MOSFET + 1.5A PPTC + SS34 防反接 + SMF16CA/SMAJ60A 双 TVS + 12V 栅极稳压 + B5819WS 负向钳位，最大化复用桌面 5 盒元件库存）",
+  "board": {
+    "width_mm": 58.0,
+    "height_mm": 44.0,
+    "corner_radius_mm": 2.0,
+    "layers": 2,
+    "copper_pours": [
+      {"net": "GND", "layer": 2, "margin_mm": 0.50, "name": "GND_BOT"}
+    ],
+    "silkscreen": [
+      {"text": "TESLA COIL 12V 1.65A", "x_mm": 29.0, "y_mm": 4.2, "layer": 3, "size_mil": 42},
+      {"text": "lceda-native-flow CASE4", "x_mm": 29.0, "y_mm": 1.8, "layer": 3, "size_mil": 28},
+      {"text": "12V IN", "x_mm": 6.0, "y_mm": 30.5, "layer": 3, "size_mil": 30},
+      {"text": "PRI COIL", "x_mm": 50.0, "y_mm": 37.0, "layer": 3, "size_mil": 30},
+      {"text": "SEC FB", "x_mm": 50.0, "y_mm": 6.8, "layer": 3, "size_mil": 30},
+      {"text": "Q1 HEATSINK", "x_mm": 34.0, "y_mm": 41.2, "layer": 3, "size_mil": 26}
+    ]
+  },
+  "design_rules": {
+    "default_track_width_mm": 0.25,
+    "default_clearance_mm": 0.22,
+    "via_diameter_mm": 0.65,
+    "via_drill_mm": 0.30,
+    "min_board_edge_mm": 0.45,
+    "netclasses": {
+      "PWR_HIGH": {
+        "nets": ["VIN_RAW", "VIN_F", "+12V", "DRAIN"],
+        "track_width_mm": 0.50,
+        "clearance_mm": 0.24
+      },
+      "GATE_FB": {
+        "nets": ["SEC_BOT", "GATE"],
+        "track_width_mm": 0.25,
+        "clearance_mm": 0.25
+      }
+    }
+  },
+  "power_ports": ["+12V", "VIN_RAW", "VIN_F"],
+  "ground_ports": ["GND"],
+  "routing": {
+    "grid_mm": 0.25,
+    "max_iterations": 30,
+    "skip_pour_nets": []
+  },
+  "audit": {
+    "max_bom_excluded_prefixes": ["TP"],
+    "expect_zero_drills_in_keepouts": true,
+    "require_drill": true
+  },
+  "components": [
+    {
+      "ref": "J1",
+      "lcsc": "C8465",
+      "role": "[独立采购] 12V 1.65A 电源输入端子 WJ500V-5.08-2P",
+      "min_stock": 10,
+      "bom": true,
+      "sch": {"x": 180, "y": 540, "rot": 0},
+      "pcb": {"x_mm": 6.0, "y_mm": 22.0, "layer": 1, "rot": 90},
+      "pins": {"1": "VIN_RAW", "2": "GND"}
+    },
+    {
+      "ref": "F1",
+      "lcsc": "C209713",
+      "role": "[独立采购] 1.5A/24V 自恢复保险丝 SMD1812P150TF/24",
+      "expected_keywords": ["1.5A", "1812"],
+      "min_stock": 10,
+      "bom": true,
+      "sch": {"x": 360, "y": 540, "rot": 0},
+      "pcb": {"x_mm": 13.5, "y_mm": 26.5, "layer": 1, "rot": 0},
+      "pins": {"1": "VIN_RAW", "2": "VIN_F"}
+    },
+    {
+      "ref": "D1",
+      "lcsc": "C8678",
+      "role": "[独立采购] 防反接肖特基 SS34 (40V 3A SMA, 1=K,2=A)",
+      "expected_keywords": ["SS34"],
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 540, "y": 540, "rot": 180},
+      "pcb": {"x_mm": 13.5, "y_mm": 19.5, "layer": 1, "rot": 0},
+      "pins": {"2": "VIN_F", "1": "+12V"}
+    },
+    {
+      "ref": "D2",
+      "lcsc": "C123805",
+      "role": "[独立采购] 输入双向 TVS SMF16CA (16VWM 26VC)",
+      "expected_keywords": ["SMF16CA"],
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 700, "y": 480, "rot": 90},
+      "pcb": {"x_mm": 13.5, "y_mm": 12.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "R4",
+      "lcsc": "C25900",
+      "role": "[盒 3-9] 电源指示限流电阻 4.7kΩ 0402 (1.8mA)",
+      "expected_value": "4.7kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 180, "y": 320, "rot": 0},
+      "pcb": {"x_mm": 13.5, "y_mm": 34.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "LED_A"}
+    },
+    {
+      "ref": "LED1",
+      "lcsc": "C22355736",
+      "role": "[盒 4-1] 蓝色电源指示灯 XL-1005UBC 0402 (1=K,2=A)",
+      "expected_keywords": ["LED", "BLUE"],
+      "min_stock": 50,
+      "bom": true,
+      "sch": {"x": 360, "y": 320, "rot": 0},
+      "pcb": {"x_mm": 19.0, "y_mm": 34.0, "layer": 1, "rot": 0},
+      "pins": {"1": "GND", "2": "LED_A"}
+    },
+    {
+      "ref": "C1",
+      "lcsc": "C368591",
+      "role": "[独立采购] 主储能低 ESR 电解电容 470uF/25V (10x12.5mm)",
+      "expected_value": "470uF",
+      "min_stock": 5,
+      "bom": true,
+      "sch": {"x": 860, "y": 480, "rot": 0},
+      "pcb": {"x_mm": 23.0, "y_mm": 16.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C5",
+      "lcsc": "C602037",
+      "role": "[盒 4-4] 中频母线去耦 22uF/25V 0805",
+      "expected_value": "22uF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 1000, "y": 480, "rot": 0},
+      "pcb": {"x_mm": 23.5, "y_mm": 27.5, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C2",
+      "lcsc": "C1322383",
+      "role": "[盒 4-6] 高频射频旁路 220nF/250V X7R 1206 #1",
+      "expected_value": "220nF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 1140, "y": 480, "rot": 0},
+      "pcb": {"x_mm": 30.0, "y_mm": 28.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C3",
+      "lcsc": "C1322383",
+      "role": "[盒 4-6] 高频射频旁路 220nF/250V X7R 1206 #2",
+      "expected_value": "220nF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 1280, "y": 480, "rot": 0},
+      "pcb": {"x_mm": 30.0, "y_mm": 23.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C4",
+      "lcsc": "C710458",
+      "role": "[盒 4-10] 局部射频去耦 100nF/250V X7R 0805",
+      "expected_value": "100nF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 1420, "y": 480, "rot": 0},
+      "pcb": {"x_mm": 30.0, "y_mm": 18.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "Q1",
+      "lcsc": "C2566",
+      "role": "[独立采购] 主谐振开关管 IRF540NPBF (100V 33A 44mΩ TO-220AB)",
+      "expected_keywords": ["IRF540N"],
+      "min_stock": 5,
+      "bom": true,
+      "sch": {"x": 1160, "y": 240, "rot": 0},
+      "pcb": {"x_mm": 34.0, "y_mm": 36.5, "layer": 1, "rot": 0},
+      "pins": {"1": "GATE", "2": "DRAIN", "3": "GND"}
+    },
+    {
+      "ref": "D4",
+      "lcsc": "C42394398",
+      "role": "[独立采购] 漏极反峰钳位 TVS SMAJ60A (60VWM 96.8VC, 1=K,2=A)",
+      "expected_keywords": ["SMAJ60A"],
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 1340, "y": 240, "rot": 90},
+      "pcb": {"x_mm": 41.0, "y_mm": 32.0, "layer": 1, "rot": 180},
+      "pins": {"1": "DRAIN", "2": "GND"}
+    },
+    {
+      "ref": "J2",
+      "lcsc": "C8465",
+      "role": "[独立采购] 初级线圈端子 WJ500V-5.08-2P (4-5匝 Ø0.8-1.0mm)",
+      "min_stock": 10,
+      "bom": true,
+      "sch": {"x": 1500, "y": 240, "rot": 0},
+      "pcb": {"x_mm": 51.0, "y_mm": 29.0, "layer": 1, "rot": 270},
+      "pins": {"1": "+12V", "2": "DRAIN"}
+    },
+    {
+      "ref": "J3",
+      "lcsc": "C8465",
+      "role": "[独立采购] 次级底端反馈端子 WJ500V-5.08-2P (1=SEC_BOT, 2=GND)",
+      "min_stock": 10,
+      "bom": true,
+      "sch": {"x": 540, "y": 220, "rot": 0},
+      "pcb": {"x_mm": 51.0, "y_mm": 14.0, "layer": 1, "rot": 270},
+      "pins": {"1": "SEC_BOT", "2": "GND"}
+    },
+    {
+      "ref": "R1",
+      "lcsc": "C43676",
+      "role": "[盒 2-7] 自激起振上偏置 36kΩ 0402 (空闲 2.52V 甜点偏置)",
+      "expected_value": "36kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 700, "y": 280, "rot": 0},
+      "pcb": {"x_mm": 36.5, "y_mm": 17.5, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "SEC_BOT"}
+    },
+    {
+      "ref": "R2",
+      "lcsc": "C25744",
+      "role": "[盒 3-6] 栅极偏置下拉 10kΩ 0402",
+      "expected_value": "10kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 700, "y": 170, "rot": 0},
+      "pcb": {"x_mm": 36.5, "y_mm": 11.5, "layer": 1, "rot": 0},
+      "pins": {"1": "SEC_BOT", "2": "GND"}
+    },
+    {
+      "ref": "D3",
+      "lcsc": "C22624",
+      "role": "[盒 5-2] 负向反馈钳位肖特基 B5819WS SOD-323 (1=K,2=A)",
+      "expected_keywords": ["B5819WS"],
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 850, "y": 170, "rot": 90},
+      "pcb": {"x_mm": 43.0, "y_mm": 11.5, "layer": 1, "rot": 0},
+      "pins": {"1": "SEC_BOT", "2": "GND"}
+    },
+    {
+      "ref": "R3",
+      "lcsc": "C25076",
+      "role": "[盒 1-1] 栅极串联阻尼限流 100Ω 0402",
+      "expected_value": "100Ω",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 880, "y": 260, "rot": 0},
+      "pcb": {"x_mm": 42.5, "y_mm": 17.5, "layer": 1, "rot": 0},
+      "pins": {"1": "SEC_BOT", "2": "GATE"}
+    },
+    {
+      "ref": "D5",
+      "lcsc": "C500776",
+      "role": "[独立采购] 栅极正向过压稳压管 12V MMSZ5242B-7-F (1=K,2=A)",
+      "expected_keywords": ["MMSZ5242B"],
+      "min_stock": 10,
+      "bom": true,
+      "sch": {"x": 1020, "y": 170, "rot": 90},
+      "pcb": {"x_mm": 42.5, "y_mm": 23.0, "layer": 1, "rot": 0},
+      "pins": {"1": "GATE", "2": "GND"}
+    },
+    {
+      "ref": "TP1",
+      "lcsc": "C5379041",
+      "role": "调试测试点 +12V (不入 BOM)",
+      "min_stock": 10,
+      "bom": false,
+      "is_test_point": true,
+      "sch": {"x": 1000, "y": 600, "rot": 0},
+      "pcb": {"x_mm": 23.5, "y_mm": 35.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V"}
+    },
+    {
+      "ref": "TP2",
+      "lcsc": "C5379041",
+      "role": "调试测试点 GATE (不入 BOM)",
+      "min_stock": 10,
+      "bom": false,
+      "is_test_point": true,
+      "sch": {"x": 1140, "y": 600, "rot": 0},
+      "pcb": {"x_mm": 46.0, "y_mm": 21.5, "layer": 1, "rot": 0},
+      "pins": {"1": "GATE"}
+    },
+    {
+      "ref": "TP3",
+      "lcsc": "C5379041",
+      "role": "调试测试点 DRAIN (不入 BOM)",
+      "min_stock": 10,
+      "bom": false,
+      "is_test_point": true,
+      "sch": {"x": 1280, "y": 600, "rot": 0},
+      "pcb": {"x_mm": 46.0, "y_mm": 36.0, "layer": 1, "rot": 0},
+      "pins": {"1": "DRAIN"}
+    }
+  ]
+}
