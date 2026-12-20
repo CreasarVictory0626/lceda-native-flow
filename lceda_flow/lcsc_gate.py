@@ -154,6 +154,21 @@ def run_stock_and_param_gate(
                 }
             )
 
+        if moq > r["qty"]:
+            moq_msg = f"{cid} ({','.join(r['refs'])}) 起订量 MOQ={moq} 大于单板用量 qty={r['qty']}（打样/小批量需注意起订差额）"
+            part_notes.append(moq_msg)
+            issues.append(
+                {
+                    "severity": "warning",
+                    "code": "LCSC_MOQ_EXCEEDS_QTY",
+                    "lcsc": cid,
+                    "refs": r["refs"],
+                    "moq": moq,
+                    "qty": r["qty"],
+                    "message": moq_msg,
+                }
+            )
+
         texts = list(info.get("texts") or [])
         if info.get("model"):
             texts.insert(0, str(info["model"]))

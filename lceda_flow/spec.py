@@ -118,6 +118,12 @@ def validate_spec(spec: dict[str, Any]) -> list[dict[str, Any]]:
     layers = int(board.get("layers", 2))
     if layers not in (2, 4):
         err("UNSUPPORTED_LAYERS", f"当前支持 2 或 4 层板，收到 layers={layers}")
+    elif layers == 4:
+        err(
+            "FOUR_LAYER_TEMPLATE_PREVIEW",
+            "内置免登录模板默认为 2 层板（Inner1..Inner32 未启用）；如需原生 4 层叠层请提供已有的 4 层 .eprj3 模板。",
+            severity="warning",
+        )
 
     comps = spec.get("components")
     if not isinstance(comps, list) or not comps:

@@ -155,16 +155,27 @@ def find_lceda_bin(explicit: str | None = None) -> str:
     """Locate lceda-pro / easyeda-pro binary across Linux, macOS, and Windows."""
     if explicit and Path(explicit).exists():
         return explicit
+    env_bin = os.environ.get("LCEDA_PRO_BIN")
+    if env_bin and Path(env_bin).exists():
+        return env_bin
     candidates = [
         shutil.which("lceda-pro"),
         shutil.which("easyeda-pro"),
         str(Path.home() / ".local/bin/lceda-pro"),
-        "/mnt/linux113/lceda-pro/lceda-pro",
+        str(Path.home() / ".local/bin/easyeda-pro"),
+        str(Path.home() / "lceda-pro/lceda-pro"),
+        str(Path.home() / "easyeda-pro/easyeda-pro"),
+        "/opt/lceda-pro/lceda-pro",
+        "/opt/easyeda-pro/easyeda-pro",
+        "/Applications/LCEDA-Pro.app/Contents/MacOS/LCEDA-Pro",
+        "/Applications/EasyEDA-Pro.app/Contents/MacOS/EasyEDA-Pro",
     ]
     for c in candidates:
         if c and Path(c).exists():
             return c
-    raise FileNotFoundError("未找到 lceda-pro / easyeda-pro 客户端命令行，请确认已安装专业版 v4.1.70+")
+    raise FileNotFoundError(
+        "未找到 lceda-pro / easyeda-pro 客户端命令行，请设置 LCEDA_PRO_BIN 或确认已安装专业版 v4.1.70+"
+    )
 
 
 def _run_json(cmd: list[str], timeout_s: float = 120.0) -> dict[str, Any]:
@@ -205,9 +216,16 @@ class LcedaSession:
     def _cleanup_stale_sockets(self) -> None:
         if os.name == "nt":
             return
-        # Only remove stale sockets when no lceda-pro daemon is running
-        chk = subprocess.run(["pgrep", "-f", "lceda-pro/lceda-pro"], capture_output=True, text=True)
-        if chk.returncode != 0:
+        # Only remove stale sockets when no lceda-pro / easyeda-pro daemon is running
+        try:
+            chk = subprocess.run(
+                ["pgrep", "-if", r"(^|/)(lceda-pro|easyeda-pro)($|[[:space:]])"],
+                capture_output=True,
+                text=True,
+            )
+        except (FileNotFoundError, OSError):
+            return
+        if chk.returncode == 1:
             for sock in Path("/tmp").glob("JLCEDAPro*.sock"):
                 try:
                     sock.unlink()

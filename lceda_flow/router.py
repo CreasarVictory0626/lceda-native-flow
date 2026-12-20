@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import heapq
 import math
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -285,6 +286,7 @@ def route_board(
     and ``reroute_nets``: all segments/vias belonging to nets NOT in ``reroute_nets``
     stay locked as static obstacles and are returned untouched with ``frozen=True``.
     """
+    t_start = time.perf_counter()
     skip = set(skip_nets or ())
     edge_margin = float(rules.get("min_board_edge_mm", 0.35))
     via_d = float(rules.get("via_diameter_mm", 0.60))
@@ -686,6 +688,7 @@ def route_board(
         "new_segments": len(new_segs),
         "new_vias": len(new_vias),
         "frozen_segment_ratio": round(frozen_ratio, 4),
+        "route_elapsed_ms": round((time.perf_counter() - t_start) * 1000.0, 2),
         "segments": all_segs,
         "vias": all_vias,
     }

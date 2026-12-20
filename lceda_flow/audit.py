@@ -120,7 +120,15 @@ def audit_gerber_zip(gerber_zip: Path, keepouts: list[dict[str, Any]], require_d
     """Verify Gerber zip contains non-empty core layers and zero drills inside no_vias keepouts."""
     issues: list[dict[str, Any]] = []
     if not gerber_zip.is_file():
-        return {"ok": False, "issues": [{"severity": "error", "code": "MISSING_GERBER", "message": f"缺少 Gerber 文件: {gerber_zip}"}]}
+        return {
+            "ok": False,
+            "layers": {},
+            "drill_files": [],
+            "raw_drill_hits": 0,
+            "total_drills": 0,
+            "keepout_hits": [],
+            "issues": [{"severity": "error", "code": "MISSING_GERBER", "message": f"缺少 Gerber 文件: {gerber_zip}"}],
+        }
 
     with zipfile.ZipFile(gerber_zip, "r") as zf:
         infos = {Path(i.filename).name: i.file_size for i in zf.infolist() if not i.is_dir()}
@@ -156,15 +164,38 @@ def audit_gerber_zip(gerber_zip: Path, keepouts: list[dict[str, Any]], require_d
                 if label == "drill":
                     drl_names.append(hit[0])
 
-        # Also collect all .DRL files for keepout check
-        for name in infos:
+        # Collect all .DRL/.XLN files; read primary/non-via drill files before *_Via.DRL
+        # and deduplicate holes by rounded (x, y) because Drill_PTH_Through_Via.DRL is a subset
+        # of Drill_PTH_Through.DRL in JLCEDA native exports.
+        for name in sorted(infos):
             if name.upper().endswith((".DRL", ".XLN")) and name not in drl_names:
                 drl_names.append(name)
+        drl_names.sort(key=lambda n: (n.upper().endswith("_VIA.DRL"), n.lower()))
 
+        seen_holes: set[tuple[float, float]] = set()
         all_drills: list[tuple[float, float]] = []
+        raw_drill_hits = 0
+        drill_files: list[dict[str, Any]] = []
+        member_by_name = {Path(i.filename).name: i.filename for i in zf.infolist() if not i.is_dir()}
         for dn in drl_names:
-            raw = zf.read(next(i.filename for i in zf.infolist() if Path(i.filename).name == dn)).decode("utf-8", errors="ignore")
-            all_drills.extend(parse_excellon_drills(raw))
+            raw = zf.read(member_by_name[dn]).decode("utf-8", errors="ignore")
+            file_hits = parse_excellon_drills(raw)
+            raw_drill_hits += len(file_hits)
+            new_in_file = 0
+            for hx, hy in file_hits:
+                key = (round(hx, 4), round(hy, 4))
+                if key not in seen_holes:
+                    seen_holes.add(key)
+                    all_drills.append(key)
+                    new_in_file += 1
+            drill_files.append(
+                {
+                    "file": dn,
+                    "hits": len(file_hits),
+                    "unique_added": new_in_file,
+                    "is_subset": bool(file_hits) and new_in_file == 0,
+                }
+            )
 
         keepout_hits: list[dict[str, Any]] = []
         for kz in keepouts:
@@ -186,6 +217,8 @@ def audit_gerber_zip(gerber_zip: Path, keepouts: list[dict[str, Any]], require_d
     return {
         "ok": not issues,
         "layers": found_layers,
+        "drill_files": drill_files,
+        "raw_drill_hits": raw_drill_hits,
         "total_drills": len(all_drills),
         "keepout_hits": keepout_hits,
         "issues": issues,
@@ -246,12 +279,82 @@ def audit_bom_xlsx(
         issues.extend(gate["issues"])
 
     return {
-        "ok": not issues,
+        "ok": not any(i.get("severity") == "error" for i in issues),
         "rows": len(rows) - 1,
         "leaked_excluded": sorted(set(leaked_tp)),
         "lcsc_count": len(cids),
         "stock": stock_detail,
         "issues": issues,
+    }
+
+
+def audit_cpl_xlsx(cpl_path: Path, required: bool = False) -> dict[str, Any]:
+    """Verify CPL_LCEDA_<name>.xlsx existence and non-empty placement rows."""
+    if not cpl_path.is_file():
+        sev = "error" if required else "warning"
+        return {
+            "ok": not required,
+            "exists": False,
+            "file": cpl_path.name,
+            "rows": 0,
+            "smd_count": 0,
+            "tht_count": 0,
+            "issues": [
+                {
+                    "severity": sev,
+                    "code": "MISSING_CPL",
+                    "message": f"{'缺少' if required else '未找到'} CPL 坐标文件: {cpl_path}",
+                }
+            ],
+        }
+
+    rows = read_xlsx_rows(cpl_path)
+    if len(rows) < 2:
+        return {
+            "ok": False,
+            "exists": True,
+            "file": cpl_path.name,
+            "rows": 0,
+            "smd_count": 0,
+            "tht_count": 0,
+            "issues": [{"severity": "error", "code": "EMPTY_CPL", "message": f"CPL 坐标文件无数据行: {cpl_path}"}],
+        }
+
+    header = rows[0]
+    des_idx = next((i for i, h in enumerate(header) if "designator" in h.lower() or "位号" in h), None)
+    smd_idx = next((i for i, h in enumerate(header) if h.strip().lower() == "smd" or "贴片" in h), None)
+    data_rows = rows[1:]
+    valid_rows = [r for r in data_rows if des_idx < len(r) and r[des_idx].strip()] if des_idx is not None else data_rows
+    if not valid_rows:
+        return {
+            "ok": False,
+            "exists": True,
+            "file": cpl_path.name,
+            "rows": 0,
+            "smd_count": 0,
+            "tht_count": 0,
+            "issues": [{"severity": "error", "code": "EMPTY_CPL", "message": f"CPL 坐标文件缺少有效位号行: {cpl_path}"}],
+        }
+
+    smd_count = 0
+    tht_count = 0
+    if smd_idx is not None:
+        for r in valid_rows:
+            if smd_idx < len(r):
+                tok = r[smd_idx].strip().lower()
+                if tok in ("yes", "y", "true", "1", "smd", "是"):
+                    smd_count += 1
+                elif tok in ("no", "n", "false", "0", "tht", "否"):
+                    tht_count += 1
+
+    return {
+        "ok": True,
+        "exists": True,
+        "file": cpl_path.name,
+        "rows": len(valid_rows),
+        "smd_count": smd_count,
+        "tht_count": tht_count,
+        "issues": [],
     }
 
 
@@ -261,12 +364,13 @@ def run_four_way_audit(
     drc_report: dict[str, Any] | None = None,
     cache_path: str | Path | None = None,
     offline: bool = False,
+    require_cpl: bool | None = None,
 ) -> dict[str, Any]:
     """Run four-in-one manufacturing audit:
     1) Native Gerber completeness & zero third-party KiCad Gerber zips
-    2) .DRL zero drills in keepout/bend zones
-    3) BOM .xlsx excludes TP* and all C-codes live stock > 0
-    4) Cold-start strict DRC == 0 errors / 0 warnings / 0 unrouted
+    2) .DRL deduplicated holes & zero drills in keepout/bend zones
+    3) BOM .xlsx excludes TP* and all C-codes live stock > 0 (+ CPL .xlsx check)
+    4) Cold-start strict DRC == 0 errors / 0 warnings / 0 unrouted ratlines
     """
     pdir = Path(project_dir)
     mfg = pdir / "manufacturing"
@@ -274,32 +378,43 @@ def run_four_way_audit(
     keepouts = (spec.get("board") or {}).get("keepout_zones") or []
     excluded = (spec.get("audit") or {}).get("max_bom_excluded_prefixes") or ["TP"]
     require_drill = bool((spec.get("audit") or {}).get("require_drill", True))
+    req_cpl = bool((spec.get("audit") or {}).get("require_cpl", False)) if require_cpl is None else bool(require_cpl)
 
     # Check no stray KiCad Gerber zip exists
     foreign_zips = [p.name for p in pdir.rglob("*.zip") if "kicad" in p.name.lower() or "jlcpcb_gerber" in p.name.lower()]
     gerber_zip = mfg / f"Gerber_LCEDA_{pname}.zip"
     bom_xlsx = mfg / f"BOM_LCEDA_{pname}.xlsx"
+    cpl_xlsx = mfg / f"CPL_LCEDA_{pname}.xlsx"
 
     gerber_res = audit_gerber_zip(gerber_zip, keepouts, require_drill=require_drill)
     bom_res = audit_bom_xlsx(bom_xlsx, excluded, Path(cache_path) if cache_path else None, offline=offline)
+    cpl_res = audit_cpl_xlsx(cpl_xlsx, required=req_cpl)
 
     drc_ok = False
     drc_summary: dict[str, Any] = {"checked": False}
     if drc_report is not None:
         sch_errs = drc_report.get("sch_errors", -1)
         pcb_errs = drc_report.get("pcb_errors", -1)
-        drc_ok = (sch_errs == 0 and pcb_errs == 0 and bool(drc_report.get("cold_start", False)))
+        ratline_raw = drc_report.get("ratline_count", None)
+        ratline_count = -1 if ratline_raw is None else int(ratline_raw)
+        ratline_ok = (ratline_count == 0) if ratline_count >= 0 else True
+        drc_ok = (
+            sch_errs == 0
+            and pcb_errs == 0
+            and ratline_ok
+            and bool(drc_report.get("cold_start", False))
+        )
         drc_summary = {
             "checked": True,
             "cold_start": bool(drc_report.get("cold_start", False)),
             "sch_errors": sch_errs,
             "pcb_errors": pcb_errs,
-            "ratline_count": drc_report.get("ratline_count", -1),
+            "ratline_count": ratline_count,
             "pcb_groups_sample": (drc_report.get("pcb_groups") or [])[:10] if isinstance(drc_report.get("pcb_groups"), list) else drc_report.get("pcb_groups"),
             "ok": drc_ok,
         }
 
-    issues = list(gerber_res.get("issues", [])) + list(bom_res.get("issues", []))
+    issues = list(gerber_res.get("issues", [])) + list(bom_res.get("issues", [])) + list(cpl_res.get("issues", []))
     if foreign_zips:
         issues.append(
             {
@@ -317,13 +432,20 @@ def run_four_way_audit(
             }
         )
 
-    ok = gerber_res["ok"] and bom_res["ok"] and not foreign_zips and (drc_ok if drc_report is not None else True)
+    ok = (
+        gerber_res["ok"]
+        and bom_res["ok"]
+        and cpl_res["ok"]
+        and not foreign_zips
+        and (drc_ok if drc_report is not None else True)
+    )
     return {
         "ok": ok,
         "project_name": pname,
         "foreign_gerber_zips": foreign_zips,
         "gerber": gerber_res,
         "bom": bom_res,
+        "cpl": cpl_res,
         "cold_start_drc": drc_summary,
         "issues": issues,
     }
@@ -332,20 +454,25 @@ def run_four_way_audit(
 def save_audit_markdown(audit: dict[str, Any], out_path: str | Path) -> None:
     p = Path(out_path)
     p.parent.mkdir(parents=True, exist_ok=True)
+    gb = audit["gerber"]
+    cpl = audit.get("cpl") or {}
     lines = [
         f"# 验收报告 — {audit['project_name']}",
         "",
         f"- **总判定**: {'✅ PASS' if audit['ok'] else '❌ FAIL'}",
         f"- **非原生 Gerber 包检查**: {'✅ 0 个' if not audit['foreign_gerber_zips'] else '❌ ' + str(audit['foreign_gerber_zips'])}",
-        f"- **Gerber 图层完整性**: {'✅ PASS' if audit['gerber']['ok'] else '❌ FAIL'}（钻孔总数: {audit['gerber'].get('total_drills', 0)}）",
-        f"- **禁孔区 `.DRL` 零钻孔**: {'✅ 0 钻孔' if not audit['gerber'].get('keepout_hits') else '❌ ' + str(audit['gerber']['keepout_hits'])}",
+        f"- **Gerber 图层完整性**: {'✅ PASS' if gb['ok'] else '❌ FAIL'}（去重钻孔数: {gb.get('total_drills', 0)}, 钻孔文件: {len(gb.get('drill_files') or [])}）",
+        f"- **禁孔区 `.DRL` 零钻孔**: {'✅ 0 钻孔' if not gb.get('keepout_hits') else '❌ ' + str(gb.get('keepout_hits'))}",
         f"- **BOM 核验**: {'✅ PASS' if audit['bom']['ok'] else '❌ FAIL'}（行数: {audit['bom'].get('rows', 0)}, C 编号: {audit['bom'].get('lcsc_count', 0)}）",
     ]
+    if cpl:
+        cpl_status = "✅ PASS" if (cpl.get("ok") and cpl.get("exists")) else ("⚠️ 未提供" if cpl.get("ok") else "❌ FAIL")
+        lines.append(f"- **CPL 坐标核验**: {cpl_status}（行数: {cpl.get('rows', 0)}）")
     drc = audit.get("cold_start_drc") or {}
     if drc.get("checked"):
         lines.append(
             f"- **冷启动 DRC**: {'✅ 0 错误 / 0 警告' if drc.get('ok') else '❌ 未清零'} "
-            f"(sch={drc.get('sch_errors')}, pcb={drc.get('pcb_errors')}, cold_start={drc.get('cold_start')})"
+            f"(sch={drc.get('sch_errors')}, pcb={drc.get('pcb_errors')}, ratline={drc.get('ratline_count')}, cold_start={drc.get('cold_start')})"
         )
     if audit.get("issues"):
         lines.extend(["", "## 问题明细", ""])
