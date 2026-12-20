@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-label="lceda-native-flow zero-KiCad native closed-loop architecture">
+  <defs>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <pattern id="dotBg" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#cbd5e1"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1200" height="520" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <rect width="1200" height="520" rx="12" fill="url(#dotBg)" opacity="0.6"/>
+
+  <!-- Header band -->
+  <path d="M 12 0 H 1188 Q 1200 0 1200 12 V 64 H 0 V 12 Q 0 0 12 0 Z" fill="#0b1220"/>
+  <rect x="0" y="62" width="1200" height="2.5" fill="#059669"/>
+  <text x="34" y="31" font-family="Microsoft YaHei, Arial, sans-serif" font-size="19" font-weight="800" fill="#f8fafc">零 KiCad 原生闭环架构 · Zero-KiCad Native Closed-Loop</text>
+  <text x="34" y="50" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" fill="#94a3b8">唯一中性源 IR (board_spec.json) 直驱嘉立创EDA专业版 lceda-pro CLI 与文件夹化 .eprj3 工程</text>
+  <rect x="928" y="19" width="238" height="26" rx="13" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="1047" y="36" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11" font-weight="700" fill="#d1fae5">lceda-pro v4.1.100 · Python stdlib</text>
+
+  <!-- Row 1 Cards (y=94..220) -->
+  <!-- Card 01 -->
+  <g transform="translate(34, 94)">
+    <rect width="246" height="126" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+    <rect width="246" height="28" rx="8" fill="#0f172a"/>
+    <rect x="0" y="20" width="246" height="8" fill="#0f172a"/>
+    <text x="14" y="19" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#f8fafc">01 · 输入与 AI Agent 接入层</text>
+    <text x="14" y="48" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">自然语言 / MCP / Skill</text>
+    <text x="14" y="67" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• MCP Server (6 tools, stdio JSON-RPC)</text>
+    <text x="14" y="84" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 跨宿主 SKILL.md · agent_loop.py</text>
+    <text x="14" y="101" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• OpenAI 兼容 API (零 Key 亦可复现)</text>
+    <rect x="14" y="108" width="132" height="14" rx="3" fill="#e2e8f0"/>
+    <text x="80" y="118.5" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.2" font-weight="700" fill="#0f172a">→ board_spec.json (IR)</text>
+  </g>
+
+  <!-- Card 02 -->
+  <g transform="translate(316, 94)">
+    <rect width="276" height="126" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+    <rect width="276" height="28" rx="8" fill="#d97706"/>
+    <rect x="0" y="20" width="276" height="8" fill="#d97706"/>
+    <text x="14" y="19" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">02 · 三重前置防翻车门禁 (preflight)</text>
+    <text x="14" y="48" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">先拦截错误，绝不盲目进 EDA</text>
+    <text x="14" y="67" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• Gate A: Spec + ERC (CC1/CC2 5.1kΩ 下拉)</text>
+    <text x="14" y="84" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• Gate B: 立创实时库存 / MOQ (wmsc.lcsc.com)</text>
+    <text x="14" y="101" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• Gate C: 阻容值/关键词核对 (10kΩ ≠ 100Ω)</text>
+    <rect x="14" y="108" width="166" height="14" rx="3" fill="#fef3c7"/>
+    <text x="97" y="118.5" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.2" font-weight="700" fill="#92400e">失败返回 rc=2 并回喂修复</text>
+  </g>
+
+  <!-- Card 03 -->
+  <g transform="translate(628, 94)">
+    <rect width="270" height="126" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+    <rect width="270" height="28" rx="8" fill="#059669"/>
+    <rect x="0" y="20" width="270" height="8" fill="#059669"/>
+    <text x="14" y="19" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">03 · 免登录 .eprj3 引导 + 原生原理图</text>
+    <text x="14" y="48" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">session.py · schematic.py</text>
+    <text x="14" y="67" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 纯 Python 生成空白 .eprj3 (HALF_OFFLINE)</text>
+    <text x="14" y="84" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 无阻塞 headless 启动 &amp; 拉取 C 编号器件</text>
+    <text x="14" y="101" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 10栅格对齐 / 保留name / noConnected</text>
+    <rect x="14" y="108" width="132" height="14" rx="3" fill="#d1fae5"/>
+    <text x="80" y="118.5" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.2" font-weight="700" fill="#065f46">sch_Drc.check == 0</text>
+  </g>
+
+  <!-- Card 04 -->
+  <g transform="translate(934, 94)">
+    <rect width="232" height="126" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+    <rect width="232" height="28" rx="8" fill="#1e293b"/>
+    <rect x="0" y="20" width="232" height="8" fill="#1e293b"/>
+    <text x="14" y="19" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#f8fafc">04 · 真实 .efoo 焊盘同步</text>
+    <text x="14" y="48" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">pcb.py (Sync &amp; Extract)</text>
+    <text x="14" y="67" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 静默 importChanges(true)</text>
+    <text x="14" y="84" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• save() 后重取真实焊盘坐标</text>
+    <text x="14" y="101" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 旋转封装包络零偏移</text>
+    <rect x="14" y="108" width="144" height="14" rx="3" fill="#e2e8f0"/>
+    <text x="86" y="118.5" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.2" font-weight="700" fill="#0f172a">真实 PadRect 驱动布线</text>
+  </g>
+
+  <!-- Row 1 horizontal connectors -->
+  <line x1="280" y1="157" x2="314" y2="157" stroke="#334155" stroke-width="2" marker-end="url(#arrowDark)"/>
+  <line x1="592" y1="157" x2="626" y2="157" stroke="#059669" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+  <line x1="898" y1="157" x2="932" y2="157" stroke="#334155" stroke-width="2" marker-end="url(#arrowDark)"/>
+
+  <!-- Clean bus routing from Card 04 down-left to Card 05 (no overlaps!) -->
+  <path d="M 1050 220 V 248 H 158 V 274" fill="none" stroke="#059669" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrowEmerald)"/>
+  <rect x="520" y="238" width="176" height="19" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="608" y="251" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10" font-weight="700" fill="#065f46">真实焊盘坐标 + 禁布/禁孔区</text>
+
+  <!-- Row 2 Cards (y=276..404) -->
+  <!-- Card 05 -->
+  <g transform="translate(34, 276)">
+    <rect width="276" height="128" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+    <rect width="276" height="28" rx="8" fill="#059669"/>
+    <rect x="0" y="20" width="276" height="8" fill="#059669"/>
+    <text x="14" y="19" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">05 · 纯 Python 协商布线与微创冻结</text>
+    <text x="14" y="48" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">router.py (A* / PathFinder)</text>
+    <text x="14" y="67" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 多源 MST + 直出线头校验 + 拥塞协商</text>
+    <text x="14" y="84" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 禁孔/禁布区绕行与 NetClass 线宽</text>
+    <text x="14" y="101" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• patch: 冻结未变网络，仅重布受影响网</text>
+    <rect x="14" y="109" width="174" height="14" rx="3" fill="#d1fae5"/>
+    <text x="101" y="119.5" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.2" font-weight="700" fill="#065f46">冻结 28/36 = 77.8% · 3/3 过孔</text>
+  </g>
+
+  <!-- Card 06 -->
+  <g transform="translate(346, 276)">
+    <rect width="268" height="128" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+    <rect width="268" height="28" rx="8" fill="#0f172a"/>
+    <rect x="0" y="20" width="268" height="8" fill="#0f172a"/>
+    <text x="14" y="19" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#f8fafc">06 · 覆铜重建 + 冷启动严格 DRC</text>
+    <text x="14" y="48" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">写入 → 停止 → 二次冷启动复检</text>
+    <text x="14" y="67" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• 写入走线 / 过孔 / 禁布区 / 丝印</text>
+    <text x="14" y="84" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• rebuildCopperRegion() 重建地平面</text>
+    <text x="14" y="101" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• stop → 重开 .eprj3 执行严格 DRC</text>
+    <rect x="14" y="109" width="166" height="14" rx="3" fill="#e2e8f0"/>
+    <text x="97" y="119.5" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.2" font-weight="700" fill="#0f172a">sch=0 · pcb=0 · ratlines=0</text>
+  </g>
+
+  <!-- Card 07 -->
+  <g transform="translate(650, 276)">
+    <rect width="234" height="128" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+    <rect width="234" height="28" rx="8" fill="#b45309"/>
+    <rect x="0" y="20" width="234" height="8" fill="#b45309"/>
+    <text x="14" y="19" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">07 · 原生一键制造包导出</text>
+    <text x="14" y="48" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">100% 嘉立创官方 API 导出</text>
+    <text x="14" y="67" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• Gerber_LCEDA_*.zip (含 .DRL)</text>
+    <text x="14" y="84" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• BOM_LCEDA_*.xlsx / CPL_*.xlsx</text>
+    <text x="14" y="101" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#475569">• .epro2 工程包 + 画布 PNG 渲染</text>
+    <rect x="14" y="109" width="144" height="14" rx="3" fill="#fef3c7"/>
+    <text x="86" y="119.5" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.2" font-weight="700" fill="#92400e">严禁导出 KiCad Gerber</text>
+  </g>
+
+  <!-- Card 08 -->
+  <g transform="translate(920, 276)">
+    <rect width="246" height="128" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+    <rect width="246" height="28" rx="8" fill="#065f46"/>
+    <rect x="0" y="20" width="246" height="8" fill="#065f46"/>
+    <text x="14" y="19" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ecfdf5">08 · 纯 stdlib 四联检审计</text>
+    <text x="14" y="48" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#065f46">audit.py → 可投板判定</text>
+    <text x="14" y="67" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#064e3b">• 外源 Gerber 包 == 0</text>
+    <text x="14" y="84" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#064e3b">• Excellon .DRL 折弯区钻孔 == 0</text>
+    <text x="14" y="101" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.8" fill="#064e3b">• BOM(.xlsx) 剔除 TP* 且全量有货</text>
+    <rect x="14" y="109" width="188" height="14" rx="3" fill="#059669"/>
+    <text x="108" y="119.5" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.2" font-weight="700" fill="#ffffff">ACCEPTANCE_REPORT.json · PASS</text>
+  </g>
+
+  <!-- Row 2 horizontal connectors -->
+  <line x1="310" y1="340" x2="344" y2="340" stroke="#334155" stroke-width="2" marker-end="url(#arrowDark)"/>
+  <line x1="614" y1="340" x2="648" y2="340" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="884" y1="340" x2="918" y2="340" stroke="#059669" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+
+  <!-- Deterministic self-repair feedback bus (bottom, clean dashed amber line) -->
+  <path d="M 480 404 V 446 H 18 V 157 H 32" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowAmber)"/>
+  <path d="M 1043 404 V 446 H 480" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="6 4" stroke-linejoin="round"/>
+  <path d="M 454 94 V 79 H 157 V 92" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round" marker-end="url(#arrowAmber)"/>
+
+  <!-- Feedback pills -->
+  <rect x="200" y="70" width="212" height="17" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="0.9"/>
+  <text x="306" y="82" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#92400e">门禁报错 JSON → Agent 自修复</text>
+
+  <rect x="444" y="436" width="334" height="20" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
+  <text x="611" y="450" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#92400e">确定性反馈闭环：DRC / .DRL / BOM 异常 → 自动回喂修正 IR</text>
+
+  <!-- Footer strip -->
+  <path d="M 0 478 H 1200 V 508 Q 1200 520 1188 520 H 12 Q 0 520 0 508 Z" fill="#0f172a"/>
+  <text x="34" y="503" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11" fill="#cbd5e1">0 KiCad 调用 · 0 第三方 pip 依赖 · finally 自动执行 lceda-pro stop 零后台残留 · 跨平台 CLI + MCP Server + SKILL.md</text>
+  <text x="1166" y="503" text-anchor="end" font-family="Microsoft YaHei, Arial, sans-serif" font-size="11" font-weight="700" fill="#6ee7b7">lceda-native-flow · MIT</text>
+</svg>

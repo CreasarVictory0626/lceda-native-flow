@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>lceda-native-flow — 100% 嘉立创原生闭环 AI 画板工作流</title>
+  <style>
+    :root {
+      --navy: #0b1220;
+      --navy-2: #111c30;
+      --navy-3: #1e293b;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --emerald: #059669;
+      --emerald-dark: #065f46;
+      --emerald-bg: #ecfdf5;
+      --emerald-line: #a7f3d0;
+      --amber: #d97706;
+      --amber-dark: #92400e;
+      --amber-bg: #fffbeb;
+      --amber-line: #fde68a;
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --red-bg: #fef2f2;
+      --red-line: #fecaca;
+      --blue: #0284c7;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+      --grid-dot: rgba(100, 116, 139, 0.16);
+      --shadow: 0 1px 2px rgba(11, 18, 32, 0.05), 0 8px 24px rgba(11, 18, 32, 0.06);
+      --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.06);
+      --sans: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Segoe UI", Arial, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+      --radius: 10px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090f1a;
+      --surface: #111927;
+      --surface-2: #0d1522;
+      --border: #283548;
+      --border-soft: #1e293b;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --emerald-bg: rgba(5, 150, 105, 0.14);
+      --emerald-line: rgba(16, 185, 129, 0.42);
+      --amber-bg: rgba(217, 119, 6, 0.14);
+      --amber-line: rgba(245, 158, 11, 0.42);
+      --red-bg: rgba(220, 38, 38, 0.14);
+      --red-line: rgba(248, 113, 113, 0.42);
+      --code-bg: #070b14;
+      --grid-dot: rgba(148, 163, 184, 0.12);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.38);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--emerald); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre, .mono { font-family: var(--mono); }
+    button { font-family: var(--sans); cursor: pointer; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: min(1240px, 100% - 32px);
+      margin: 0 auto;
+    }
+
+    /* Sticky Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 18, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1e293b;
+      color: #f8fafc;
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 56px;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links a:hover {
+      background: #1e293b;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #a7f3d0;
+      background: rgba(5, 150, 105, 0.22);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+    .status-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+    .theme-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .theme-btn:hover { background: #334155; }
+
+    /* Hero */
+    .hero {
+      background:
+        linear-gradient(125deg, #0b1220 0%, #0f172a 60%, #112238 100%);
+      color: #f8fafc;
+      border-bottom: 3px solid var(--emerald);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+      gap: 28px;
+      padding: 40px 0 36px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a7f3d0;
+      background: rgba(5, 150, 105, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(32px, 4.8vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+    .hero-sub {
+      margin: 12px 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .hero-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: #94a3b8;
+      max-width: 68ch;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 10.6px;
+      font-weight: 700;
+      padding: 4px 8.5px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .badge.emerald {
+      background: rgba(6, 78, 59, 0.78);
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+    .badge.amber {
+      background: rgba(120, 53, 15, 0.58);
+      border-color: #d97706;
+      color: #fef3c7;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+    .btn:hover { text-decoration: none; opacity: 0.94; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid #283548;
+      border-left: 3px solid var(--emerald);
+      border-radius: 8px;
+      padding: 13px 14px;
+    }
+    .kpi-card.amber { border-left-color: var(--amber); }
+    .kpi-card.slate { border-left-color: #38bdf8; }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.15;
+    }
+    .kpi-card .kpi-label {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .kpi-card .kpi-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #6ee7b7;
+      margin-top: 2px;
+    }
+    .kpi-card.amber .kpi-sub { color: #fcd34d; }
+    .kpi-card.slate .kpi-sub { color: #7dd3fc; }
+
+    /* Sections */
+    main { padding: 26px 0 48px; }
+    section.panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface-2);
+      flex-wrap: wrap;
+    }
+    .panel-head > div:first-child {
+      flex: 1 1 520px;
+      min-width: 260px;
+    }
+    .panel-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+      margin-bottom: 3px;
+    }
+    .panel-kicker.amber { color: var(--amber); }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .panel-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .panel-body { padding: 20px 22px; }
+
+    /* Segmented controls */
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--navy);
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .seg-btn.active {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .seg-btn.bad.active { background: var(--red); color: #fff; }
+    .seg-btn.good.active { background: var(--emerald); color: #fff; }
+
+    /* Case 1 Simulator */
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .fix-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fix-toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .fix-toggle input { margin-top: 3px; accent-color: var(--emerald); }
+    .fix-toggle.fixed {
+      border-color: var(--emerald-line);
+      background: var(--emerald-bg);
+    }
+    .fix-toggle.broken {
+      border-color: var(--red-line);
+      background: var(--red-bg);
+    }
+    .fix-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .fix-detail { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .gates-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .gate-card {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gate-card.pass {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-line);
+    }
+    .gate-card.fail {
+      background: var(--red-bg);
+      border-color: var(--red-line);
+    }
+    .gate-name { font-size: 12.5px; font-weight: 800; }
+    .gate-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pill-state {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-state.pass { background: var(--emerald); color: #fff; }
+    .pill-state.fail { background: var(--red); color: #fff; }
+    .pill-state.warn { background: var(--amber); color: #fff; }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+    th {
+      background: var(--navy);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr.row-fail td { background: var(--red-bg); }
+    tr.row-fixed td { background: var(--emerald-bg); }
+    .stock-num { font-family: var(--mono); font-weight: 700; }
+    .stock-zero { color: var(--red); font-weight: 800; }
+    .stock-ok { color: var(--emerald); }
+
+    .terminal-box {
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+      color: var(--code-fg);
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #131d2e;
+      border-bottom: 1px solid #1e293b;
+      font-family: var(--mono);
+      font-size: 10.8px;
+      color: #94a3b8;
+    }
+    .term-head > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .term-rc {
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .term-rc.fail { background: rgba(220, 38, 38, 0.25); color: #fca5a5; }
+    .term-rc.pass { background: rgba(5, 150, 105, 0.28); color: #6ee7b7; }
+    .term-body {
+      padding: 12px 14px;
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 11.2px;
+      line-height: 1.5;
+      overflow: auto;
+      max-height: 360px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Case 2 Curtain Diff */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .viewer-frame {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #070b14;
+      overflow: hidden;
+      position: relative;
+    }
+    .curtain-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 737 / 402;
+      user-select: none;
+      overflow: hidden;
+      background: #000;
+    }
+    .curtain-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .curtain-top {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 50% 0 0);
+    }
+    .curtain-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #f59e0b;
+      box-shadow: 0 0 0 1px rgba(11, 18, 32, 0.8);
+      transform: translateX(-1px);
+      pointer-events: none;
+    }
+    .curtain-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f59e0b;
+      color: #0b1220;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+    .curtain-tag {
+      position: absolute;
+      top: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(11, 18, 32, 0.84);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      pointer-events: none;
+    }
+    .curtain-tag.left { left: 10px; }
+    .curtain-tag.right { right: 10px; border-color: #d97706; color: #fde68a; }
+    .curtain-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      margin: 0;
+    }
+    .viewer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      flex-wrap: wrap;
+    }
+    .side-by-side {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+      background: #070b14;
+    }
+    .side-by-side figure { margin: 0; }
+    .side-by-side figcaption {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #cbd5e1;
+      padding: 4px 2px 0;
+      text-align: center;
+    }
+    .blink-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 737 / 402;
+      background: #000;
+    }
+    .blink-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .vector-slot {
+      background: var(--surface-2);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+    }
+    .vector-slot img, .vector-slot svg {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .hidden { display: none !important; }
+
+    .metric-stack { display: flex; flex-direction: column; gap: 10px; }
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+    }
+    .stat-card.emerald { border-left: 3.5px solid var(--emerald); }
+    .stat-card.amber { border-left: 3.5px solid var(--amber); }
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-num { font-family: var(--mono); font-size: 19px; font-weight: 800; color: var(--text); }
+    .stat-note { font-size: 11.5px; color: var(--text-2); margin-top: 3px; }
+    .progress {
+      height: 7px;
+      background: var(--border-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald);
+      border-radius: 999px;
+    }
+    .progress-fill.amber { background: var(--amber); }
+
+    /* Arch / Scoreboard preview */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .asset-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+      cursor: zoom-in;
+      transition: border-color 0.15s;
+    }
+    .asset-card:hover { border-color: var(--emerald); }
+    .asset-card img { width: 100%; height: auto; }
+    .asset-cap {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+    }
+
+    /* Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .g-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .g-card:hover { border-color: var(--emerald); transform: translateY(-1px); }
+    .g-media {
+      aspect-ratio: 737 / 402;
+      background: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: zoom-in;
+      position: relative;
+    }
+    .g-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .g-media.is-sch { background: #f8fafc; border-bottom: 1px solid var(--border-soft); }
+    .g-fallback {
+      padding: 14px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #475569;
+      background: #f1f5f9;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .g-fallback strong { color: #0f172a; font-family: var(--mono); font-size: 11px; }
+    .g-body { padding: 10px 12px; }
+    .g-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .g-type {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--emerald-bg);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald-line);
+    }
+    html[data-theme="dark"] .g-type { color: #6ee7b7; }
+    .g-type.sch {
+      background: var(--amber-bg);
+      color: var(--amber-dark);
+      border-color: var(--amber-line);
+    }
+    html[data-theme="dark"] .g-type.sch { color: #fcd34d; }
+    .g-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: var(--mono);
+    }
+
+    /* Copyable CLI & MCP */
+    .copy-wrap {
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--code-bg);
+      margin-top: 14px;
+    }
+    .copy-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #131d2e;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .copy-btn {
+      background: var(--emerald);
+      color: #fff;
+      border: 0;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .copy-btn.copied { background: var(--amber); color: #0b1220; }
+    .copy-code {
+      margin: 0;
+      padding: 14px 16px;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .copy-code.wrap-text { white-space: pre-wrap; font-family: var(--sans); font-size: 13px; }
+
+    /* References */
+    .ref-list {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+    }
+    .ref-list li {
+      font-size: 12.8px;
+      color: var(--text-2);
+      padding: 8px 12px;
+      border-left: 3px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 0 6px 6px 0;
+    }
+    .ref-note { color: var(--muted); display: block; font-size: 12px; margin-top: 2px; }
+    .ref-id {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--emerald);
+      font-weight: 700;
+    }
+    sup a { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 0 1px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(7, 11, 20, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox-inner {
+      max-width: min(1160px, 96vw);
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--navy);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .lightbox-close {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 3px 10px;
+      font-size: 12px;
+    }
+    .lightbox-body {
+      padding: 12px;
+      background: #0b1220;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-body img { max-height: 78vh; width: auto; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--navy);
+      color: #94a3b8;
+      padding: 22px 0;
+      font-size: 12px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 980px) {
+      .hero-inner, .sim-grid, .split-layout { grid-template-columns: 1fr; }
+      .fix-pills, .gates-row { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .gallery-grid, .side-by-side, .hero-kpis { grid-template-columns: 1fr; }
+      .topbar-inner { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>lceda-native-flow</span>
+        <span class="brand-tag">v4.1.100</span>
+      </a>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#simulator">3-Gate Simulator</a>
+        <a href="#patch-diff">Patch Diff</a>
+        <a href="#fpc-xray">FPC .DRL X-Ray</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#quickstart">CLI &amp; MCP</a>
+        <a href="#references">References</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="status-chip">5/5 PASS · DRC=0</span>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle color theme">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="container hero-inner">
+      <div>
+        <div class="eyebrow">嘉立创EDA「AI驱动硬件开发—工具生态热身赛」· AI Agent 赛道 · Interactive Workbench</div>
+        <h1>lceda-native-flow</h1>
+        <p class="hero-sub">100% 嘉立创原生闭环 AI 画板工作流 — 零 KiCad 依赖 · 零第三方 pip 依赖</p>
+        <p class="hero-desc">
+          以声明式 <code>board_spec.json</code> 为唯一中性源，直连嘉立创EDA专业版 <code>lceda-pro</code> CLI 与文件夹化 <code>.eprj3</code> 工程<sup><a href="#ref-1">[1]</a></sup>：前置三重门禁拦下缺货与错参，纯 Python PathFinder 协商布线器<sup><a href="#ref-2">[2]</a></sup>支持微创冻结改板，冷启动重开严格 DRC 清零后直出官方一键制造包。
+        </p>
+        <div class="badge-row">
+          <span class="badge emerald">100% Native .eprj3</span>
+          <span class="badge">0 KiCad</span>
+          <span class="badge">0 pip deps</span>
+          <span class="badge emerald">5/5 Cold-Start DRC=0</span>
+          <span class="badge amber">1~3 iters PathFinder</span>
+          <span class="badge amber">77.8% Patch Freeze</span>
+        </div>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#simulator">体验 3-Gate 拦截演示 ↓</a>
+          <a class="btn btn-ghost" href="#patch-diff">拖动对比 77.8% 微创改板 ↓</a>
+          <a class="btn btn-ghost" href="#quickstart">复制 CLI / MCP 配置</a>
+        </div>
+      </div>
+
+      <div class="hero-kpis" aria-label="Verified benchmark summary">
+        <div class="kpi-card">
+          <div class="kpi-val">5 / 5</div>
+          <div class="kpi-label">端到端真机案例通过</div>
+          <div class="kpi-sub">sch=0 · pcb=0 · rat=0</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-val">77.8%</div>
+          <div class="kpi-label">Case 2 V2 走线冻结率</div>
+          <div class="kpi-sub">28/36 segs · 3/3 vias</div>
+        </div>
+        <div class="kpi-card slate">
+          <div class="kpi-val">0 pip</div>
+          <div class="kpi-label">纯 Python 3.10+ stdlib</div>
+          <div class="kpi-sub">unittest + MCP + Audit</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">0 Drills</div>
+          <div class="kpi-label">FPC 折弯桥 13–19mm</div>
+          <div class="kpi-sub">2 unique Ø0.30mm vias</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- SECTION 1: Case 1 Interactive 3-Gate Interception Simulator -->
+    <section class="panel" id="simulator">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker amber">Interactive Demo · Case 1 Preflight</div>
+          <h2>Case 1 <code>bad_spec.json</code> 三重门禁拦截模拟器</h2>
+          <p>
+            真实数据取自 <code>cases/case1_usbc_ldo_power/bad_spec.json</code>、<code>spec.json</code> 与 <code>cases/lcsc_snapshot_cache.json</code>。点击下方切换或逐项修复 3 个高频翻车点，观察 Gate 状态与 CLI JSON 退出码实时变化<sup><a href="#ref-3">[3]</a></sup>。
+          </p>
+        </div>
+        <div class="seg-group" role="tablist" aria-label="Spec preset">
+          <button class="seg-btn bad active" id="presetBad" type="button">bad_spec.json (rc=2)</button>
+          <button class="seg-btn good" id="presetGood" type="button">Fixed spec.json (rc=0)</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="fix-pills">
+          <label class="fix-toggle broken" id="wrapFixStock">
+            <input type="checkbox" id="fixStock">
+            <div>
+              <div class="fix-title">① 替换缺货料 C1525 → C307331</div>
+              <div class="fix-detail"><code>stock=0</code> (16V) → <code>4,045,600</code> (50V X7R 100nF 0402)</div>
+            </div>
+          </label>
+          <label class="fix-toggle broken" id="wrapFixVal">
+            <input type="checkbox" id="fixVal">
+            <div>
+              <div class="fix-title">② 修正错参 R3: C25744 → C11702</div>
+              <div class="fix-detail">实测 <code>10kΩ ≠ 100Ω</code> → <code>1kΩ ±1% 0402</code> (8,924,200)</div>
+            </div>
+          </label>
+          <label class="fix-toggle broken" id="wrapFixCc">
+            <input type="checkbox" id="fixCc">
+            <div>
+              <div class="fix-title">③ 补齐 USB-C CC1/CC2 5.1kΩ 下拉</div>
+              <div class="fix-detail">新增 R1/R2 = <code>C25905</code> (5,728,900) 接 GND<sup><a href="#ref-3">[3]</a></sup></div>
+            </div>
+          </label>
+        </div>
+
+        <div class="gates-row">
+          <div class="gate-card fail" id="gateSpec">
+            <div>
+              <div class="gate-name">Gate 1 · Spec &amp; ERC 规则</div>
+              <div class="gate-sub" id="gateSpecSub">检查 CC1/CC2 下拉与单脚悬空网</div>
+            </div>
+            <span class="pill-state fail" id="gateSpecPill">FAIL</span>
+          </div>
+          <div class="gate-card fail" id="gateStock">
+            <div>
+              <div class="gate-name">Gate 2 · 立创库存 / MOQ</div>
+              <div class="gate-sub" id="gateStockSub">快照缓存 cases/lcsc_snapshot_cache.json</div>
+            </div>
+            <span class="pill-state fail" id="gateStockPill">FAIL</span>
+          </div>
+          <div class="gate-card fail" id="gateParam">
+            <div>
+              <div class="gate-name">Gate 3 · 阻容值 / 关键词核验</div>
+              <div class="gate-sub" id="gateParamSub">交叉比对型号文本与预期标称值</div>
+            </div>
+            <span class="pill-state fail" id="gateParamPill">FAIL</span>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <div class="table-wrap">
+            <table aria-label="Case 1 BOM and gate inspection table">
+              <thead>
+                <tr>
+                  <th>位号</th>
+                  <th>LCSC</th>
+                  <th>型号 / 封装</th>
+                  <th>期望值</th>
+                  <th>实测属性</th>
+                  <th>库存 (MOQ)</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody id="simTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="terminal-box">
+            <div class="term-head">
+              <span id="termCmd">$ python3 -m lceda_flow.cli preflight bad_spec.json</span>
+              <span class="term-rc fail" id="termRc">EXIT RC=2</span>
+            </div>
+            <pre class="term-body" id="termOutput"></pre>
+          </div>
+        </div>
+        <p style="font-size:11.5px; color:var(--muted); margin:10px 0 0;">
+          注：模拟器库存数字严格采用离线快照 <code>cases/lcsc_snapshot_cache.json</code>（<code>C1525=0</code>、<code>C25744=12,570,700</code>、<code>C25905=5,728,900</code>、<code>C307331=4,045,600</code>、<code>C11702=8,924,200</code>）；全部 3 项修复后同时补齐 <code>C1/C3</code> (<code>C15525</code> 10uF) 与排除 BOM 的 <code>TP1</code> (<code>C5379041</code>) 构成完整 <code>spec.json</code>（10 器件）。
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Case 2 V1 vs V2 Surgical Patch Diff Viewer -->
+    <section class="panel" id="patch-diff">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">Interactive Diff · Case 2 Surgical Patch</div>
+          <h2>Case 2 V1 vs V2 微创增量改板对比器（冻结 77.8% 走线）</h2>
+          <p>
+            仅执行 <code>R2: C25744 (10kΩ) → C25900 (4.7kΩ)</code> 并将 <code>TP1</code> 上移 <code>2mm</code>。两张原生 PCB 渲染图均为 <code>737×402</code> 严格同原点对齐，拖动滑块即可肉眼验证只有 <code>VSENSE</code> 与丝印版本变化。
+          </p>
+        </div>
+        <div class="seg-group" role="tablist" aria-label="Diff view mode">
+          <button class="seg-btn active" data-diff-mode="curtain" type="button">Curtain Slider</button>
+          <button class="seg-btn" data-diff-mode="blink" type="button">Blink V1↔V2</button>
+          <button class="seg-btn" data-diff-mode="side" type="button">Side-by-Side</button>
+          <button class="seg-btn" data-diff-mode="vector" type="button">Vector Diff (SVG)</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="split-layout">
+          <div class="viewer-frame">
+            <!-- Curtain Mode -->
+            <div id="diffCurtain">
+              <div class="curtain-stage" id="curtainStage">
+                <img src="images/case2_v2_patch_pcb.png" alt="Case 2 V2 patched PCB">
+                <div class="curtain-top" id="curtainTop">
+                  <img src="images/case2_v1_pcb.png" alt="Case 2 V1 base PCB">
+                </div>
+                <div class="curtain-line" id="curtainLine"></div>
+                <div class="curtain-handle" id="curtainHandle">⇄</div>
+                <span class="curtain-tag left">V1 · R2=10kΩ (C25744)</span>
+                <span class="curtain-tag right">V2 · R2=4.7kΩ (C25900)</span>
+                <input class="curtain-range" id="curtainRange" type="range" min="0" max="100" value="50" aria-label="V1 vs V2 comparison slider">
+              </div>
+              <div class="viewer-bar">
+                <span>Split: <strong id="curtainPct">50%</strong> (←/→ 键或鼠标拖动)</span>
+                <span>Only VSENSE rerouted · LED_A / 3V3 / GND pixel-frozen</span>
+              </div>
+            </div>
+
+            <!-- Blink Mode -->
+            <div id="diffBlink" class="hidden">
+              <div class="blink-stage">
+                <img id="blinkImg" src="images/case2_v1_pcb.png" alt="Case 2 blink comparison">
+                <span class="curtain-tag left" id="blinkLabel">V1 BASE · LED+DIV V1 · R2=10kΩ</span>
+              </div>
+              <div class="viewer-bar">
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button class="theme-btn" id="blinkSwitchBtn" type="button">切换至 V2</button>
+                  <button class="theme-btn" id="blinkAutoBtn" type="button">自动闪烁: 关</button>
+                </div>
+                <span>对比原点: (0,0) · 737×402 px</span>
+              </div>
+            </div>
+
+            <!-- Side-by-Side Mode -->
+            <div id="diffSide" class="hidden">
+              <div class="side-by-side">
+                <figure>
+                  <img src="images/case2_v1_pcb.png" alt="Case 2 V1 base PCB">
+                  <figcaption>V1 Base · 36 segs / 3 vias · BOM=4</figcaption>
+                </figure>
+                <figure>
+                  <img src="images/case2_v2_patch_pcb.png" alt="Case 2 V2 patched PCB">
+                  <figcaption>V2 Patch · 28 frozen + 6 VSENSE · BOM=5</figcaption>
+                </figure>
+              </div>
+              <div class="viewer-bar">
+                <span>两侧均为 lceda-pro 原生画布直出</span>
+                <span>冷启动 DRC: V1=0/0 → V2=0/0</span>
+              </div>
+            </div>
+
+            <!-- Vector Diff Mode -->
+            <div id="diffVector" class="hidden">
+              <div class="vector-slot" id="case2VectorSlot">
+                <img src="images/case2_patch_diff.svg" alt="Case 2 data-driven vector patch diff" id="case2VectorImg">
+              </div>
+              <div class="viewer-bar">
+                <span>数据源: route_snapshot.json (V1 vs V2)</span>
+                <span>images/case2_patch_diff.svg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-stack">
+            <div class="stat-card emerald">
+              <div class="stat-top">
+                <span class="stat-label">冻结未变走线 (Frozen Segments)</span>
+                <span class="stat-num">77.8%</span>
+              </div>
+              <div class="progress"><div class="progress-fill" style="width:77.8%"></div></div>
+              <div class="stat-note">实测保留 <strong>28 / 36</strong> 段（<code>frozen_segment_ratio = 0.7778</code>），仅重布 <code>VSENSE</code>。</div>
+            </div>
+
+            <div class="stat-card emerald">
+              <div class="stat-top">
+                <span class="stat-label">冻结过孔 (Frozen Vias)</span>
+                <span class="stat-num">3 / 3</span>
+              </div>
+              <div class="progress"><div class="progress-fill" style="width:100%"></div></div>
+              <div class="stat-note"><code>100%</code> 过孔原位保留，新增过孔数 <strong>0</strong>。</div>
+            </div>
+
+            <div class="stat-card amber">
+              <div class="stat-top">
+                <span class="stat-label">局部重布网络 (Rerouted)</span>
+                <span class="stat-num">6 segs</span>
+              </div>
+              <div class="progress"><div class="progress-fill amber" style="width:22.2%"></div></div>
+              <div class="stat-note"><code>--reroute-nets VSENSE</code> · <strong>1</strong> 轮收敛 · <code>0</code> 冲突 · EDA 实落 <code>33</code> 段（合并 &lt;0.05mil 微短段）。</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-top">
+                <span class="stat-label">BOM 与冷启动复检</span>
+                <span class="stat-num">4 → 5</span>
+              </div>
+              <div class="stat-note">新增 <code>C25900</code> (4.7kΩ, 库存 6,634,500)；<code>sch_Drc=0</code> · <code>pcb_Drc=0</code> · <code>ratlines=0</code>。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Case 3 FPC Bend Bridge .DRL X-Ray Panel -->
+    <section class="panel" id="fpc-xray">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">Excellon Audit · Case 3 FPC Keepout Bridge</div>
+          <h2>Case 3 双翼 FPC 折弯桥 <code>.DRL</code> 透视审计面板</h2>
+          <p>
+            板尺寸 <code>32×16 mm</code>，中央 <code>x ∈ [13.0, 19.0] mm</code> 为全层禁器件、禁过孔、禁覆铜折弯桥（<code>FPC_BEND_BRIDGE</code>）<sup><a href="#ref-4">[4]</a></sup>。将 <code>LED1</code> 放到底层强制布线器跨层打孔，并直接解析原生导出 Excellon <code>.DRL</code> 断言桥区钻孔数 <code>== 0</code>。
+          </p>
+        </div>
+        <div class="seg-group" role="tablist" aria-label="FPC view mode">
+          <button class="seg-btn active" data-fpc-mode="split" type="button">Split View</button>
+          <button class="seg-btn" data-fpc-mode="pcb" type="button">Native PCB</button>
+          <button class="seg-btn" data-fpc-mode="xray" type="button">DRL X-Ray SVG</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="split-layout">
+          <div class="viewer-frame">
+            <div id="fpcSplit" class="side-by-side" style="background:#070b14; align-items:stretch;">
+              <figure style="background:#000; border-radius:6px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;">
+                <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:4px 0;">
+                  <img src="images/case3_fpc_bridge_pcb.png" alt="Case 3 FPC Bridge native PCB render" style="width:100%; height:auto;">
+                </div>
+                <figcaption style="background:#0f172a; padding:5px;">Native PCB · FOLD ZONE / NO VIA · sch=0 pcb=0</figcaption>
+              </figure>
+              <figure id="fpcXraySplitSlot" style="background:#f8fafc; border-radius:6px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;">
+                <img src="images/case3_drl_xray.svg" alt="Case 3 DRL X-Ray vector diagram" id="case3XrayImgSplit" style="width:100%; height:auto;">
+                <figcaption style="color:#334155; background:#f1f5f9; padding:5px;">Parsed .DRL X-Ray · Bridge Drills = 0</figcaption>
+              </figure>
+            </div>
+            <div id="fpcPcbOnly" class="hidden" style="background:#000; padding:8px;">
+              <img src="images/case3_fpc_bridge_pcb.png" alt="Case 3 FPC Bridge native PCB render" style="margin:0 auto;">
+            </div>
+            <div id="fpcXrayOnly" class="hidden vector-slot">
+              <img src="images/case3_drl_xray.svg" alt="Case 3 DRL X-Ray vector diagram" id="case3XrayImgOnly">
+            </div>
+            <div class="viewer-bar">
+              <span>Bend Bridge: x = 13.0 .. 19.0 mm (Layers 1, 2)</span>
+              <span style="color:#6ee7b7; font-weight:700;">✓ Bridge Drills = 0</span>
+            </div>
+          </div>
+
+          <div class="metric-stack">
+            <div class="stat-card emerald">
+              <div class="stat-top">
+                <span class="stat-label">桥区钻孔数 (13.0..19.0 mm)</span>
+                <span class="stat-num" style="color:var(--emerald);">0</span>
+              </div>
+              <div class="stat-note"><code>keepout_hits = []</code> · <code>LED1</code> 位于底层 (<code>27.5, 8.0 mm</code>)，过孔全部安全落于右翼 <code>x ≥ 23.0 mm</code>。</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-top">
+                <span class="stat-label">唯一物理孔数 (去重后 <code>.DRL</code>)</span>
+                <span class="stat-num">2 孔*</span>
+              </div>
+              <div class="stat-note"><code>Drill_PTH_Through_Via.DRL</code> 为 <code>Drill_PTH_Through.DRL</code> 的子集；按 <code>(x, y)</code> 去重后实测：<strong>Case 1 = 11 孔</strong>（5 过孔 + 4 屏蔽脚 + 2 定位孔）、<strong>Case 2 = 3 孔</strong>、<strong>Case 3 = 2 孔</strong>（桥区 0 钻孔）。</div>
+            </div>
+
+            <div class="terminal-box">
+              <div class="term-head">
+                <span>Drill_PTH_Through.DRL (verbatim)</span>
+                <span class="term-rc pass">KEEP-OUT CLEAR</span>
+              </div>
+              <pre class="term-body" style="max-height:190px;">;TYPE=PLATED
+;Layer: PTH_Through
+;EasyEDA Pro Client v4.1.100, 2026-12-20 17:42:22
+M48
+METRIC,LZ,0000.00000
+T01C0.30000
+%
+G05
+G90
+T01
+X26.0Y7.00001   ; GND via  (outside 13..19mm ✓)
+X23.0Y8.00001   ; LED_A via (outside 13..19mm ✓)
+M30</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Architecture & Scoreboard SVGs -->
+    <section class="panel" id="architecture">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">System Architecture &amp; Benchmark</div>
+          <h2>零 KiCad 原生闭环架构图与 5/5 实测记分板</h2>
+          <p>直接嵌入仓库内 GitHub 原生可渲染矢量资产 <code>docs/assets/architecture.svg</code> 与 <code>docs/assets/scoreboard.svg</code>，点击可放大检视。</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="asset-grid">
+          <div class="asset-card" data-zoom-src="assets/architecture.svg" data-zoom-title="零 KiCad 原生闭环架构图 (docs/assets/architecture.svg)">
+            <img src="assets/architecture.svg" alt="Zero-KiCad native closed-loop architecture diagram">
+            <div class="asset-cap">
+              <span><code>docs/assets/architecture.svg</code> · 1200×520</span>
+              <span>点击放大 ⤢</span>
+            </div>
+          </div>
+          <div class="asset-card" data-zoom-src="assets/scoreboard.svg" data-zoom-title="真机实测验收记分板 (docs/assets/scoreboard.svg)">
+            <img src="assets/scoreboard.svg" alt="Verified 5/5 native benchmark scoreboard">
+            <div class="asset-cap">
+              <span><code>docs/assets/scoreboard.svg</code> · 1200×360</span>
+              <span>点击放大 ⤢</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Real Schematic + PCB Gallery -->
+    <section class="panel" id="gallery">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">Native Canvas Renders</div>
+          <h2>真实原理图与 PCB 画布图库（<code>lceda-pro</code> 原生直出）</h2>
+          <p>全部 4 组案例的 PCB 与原理图渲染图槽位，点击任意图卡放大查看；尚待导出的原理图自动显示占位提示，绝无破图图标。</p>
+        </div>
+        <div class="seg-group" role="tablist" aria-label="Gallery filter">
+          <button class="seg-btn active" data-gal-filter="all" type="button">All (8)</button>
+          <button class="seg-btn" data-gal-filter="pcb" type="button">PCB (4)</button>
+          <button class="seg-btn" data-gal-filter="sch" type="button">Schematic (4)</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: One-Click Copyable CLI + MCP Config + Registration Pitch -->
+    <section class="panel" id="quickstart">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">Judge Repro &amp; Integration</div>
+          <h2>一键复制：CLI 复现 · MCP 配置（<code>mcpServers</code>）· 报名摘要</h2>
+          <p>零 API Key 即可复现全部 5 项测试；纯 stdlib MCP Server 通过 <code>stdio JSON-RPC 2.0</code> 暴露 6 个原生工具，适配主流 AI 编程客户端。</p>
+        </div>
+        <div class="seg-group" role="tablist" aria-label="Snippet tab">
+          <button class="seg-btn active" data-snip="cli" type="button">CLI Quickstart</button>
+          <button class="seg-btn" data-snip="mcp" type="button">MCP Config</button>
+          <button class="seg-btn" data-snip="pitch" type="button">Registration Pitch</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="copy-wrap">
+          <div class="copy-head">
+            <span id="snipLabel">bash · 零 Key 一键复现与 HTML 报告</span>
+            <button class="copy-btn" id="copyBtn" type="button">复制内容</button>
+          </div>
+          <pre class="copy-code" id="snipContent"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: References -->
+    <section class="panel" id="references">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">Standards &amp; Literature</div>
+          <h2>参考文献与官方标准（References）</h2>
+          <p>严禁编造 DOI：学术论文标注真实可核验 DOI，行业规范与工具文档标注官方版本号。</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <ol class="ref-list">
+          <li id="ref-1">
+            <strong>JLCEDA / EasyEDA Pro</strong> (2026). <em>EasyEDA Pro Client CLI, Extension API &amp; Native <code>.eprj3</code> Folder Project Format</em>. Official Tool Documentation, client build <code>v4.1.100.53085c8e</code>. <span class="ref-id">Doc ID: JLCEDA-Pro-4.1.100 (No DOI)</span>
+            <span class="ref-note">本项目免登录 <code>HALF_OFFLINE</code> <code>.eprj3</code> 引导、<code>getByLcscIds</code>、原理图/PCB 图元合成、冷启动严格 DRC 与一键 Gerber/BOM/CPL 导出的官方底层接口规范。</span>
+          </li>
+          <li id="ref-2">
+            <strong>Larry McMurchie &amp; Carl Ebeling</strong> (1995). <em>PathFinder: A Negotiation-Based Performance-Driven Router for FPGAs</em>. Proceedings of the Third International ACM Symposium on Field-Programmable Gate Arrays (FPGA '95), pp. 111–117. <a href="https://doi.org/10.1145/201310.201328" target="_blank" rel="noopener noreferrer">DOI: 10.1145/201310.201328</a>
+            <span class="ref-note"><code>lceda_flow/router.py</code> 多层协商拥塞迭代（history/occupancy penalty）与禁孔区绕行算法的核心理论基础。</span>
+          </li>
+          <li id="ref-3">
+            <strong>USB Implementers Forum (USB-IF)</strong> (2024). <em>Universal Serial Bus Type-C Cable and Connector Specification, Release 2.4</em>. Official Industry Specification, October 2024. <span class="ref-id">Standard: USB Type-C R2.4 (No DOI)</span>
+            <span class="ref-note">定义受电端（Sink/UFP）在 <code>CC1</code> 与 <code>CC2</code> 引脚独立接 <code>5.1kΩ Rd</code> 下拉电阻至 GND 的硬性要求，对应 Case 1 的 <code>USBC_CC_PULLDOWN_MISSING</code> 门禁规则。</span>
+          </li>
+          <li id="ref-4">
+            <strong>IPC (Association Connecting Electronics Industries)</strong> (2023). <em>IPC-2221C: Generic Standard on Printed Board Design</em>. Official Industry Standard, Revision C, December 2023. <span class="ref-id">Standard: IPC-2221C (No DOI)</span>
+            <span class="ref-note">印制板最小线宽、电气间隙、过孔焊环、板边间距与结构折弯禁孔区（Keepout）几何审计的通用设计准则。</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>lceda-native-flow</strong> · MIT License · 100% Zero-CDN Offline Interactive Showcase</span>
+      <span>Verified on JLCEDA Pro 4.1.100.53085c8e · #嘉立创EDA AI生态热身赛</span>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="lightbox-inner">
+      <div class="lightbox-head">
+        <span id="lightboxTitle">Preview</span>
+        <button class="lightbox-close" id="lightboxClose" type="button">关闭 (ESC)</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="Expanded view">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------- Theme Toggle -------- */
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      function applyTheme(t) {
+        htmlEl.setAttribute("data-theme", t);
+        themeBtn.textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+        try { localStorage.setItem("lceda_showcase_theme", t); } catch (_) {}
+      }
+      try {
+        const saved = localStorage.getItem("lceda_showcase_theme");
+        if (saved === "dark" || saved === "light") applyTheme(saved);
+      } catch (_) {}
+      themeBtn.addEventListener("click", function () {
+        applyTheme(htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      /* -------- Case 1 3-Gate Interception Simulator -------- */
+      // Exact data from cases/lcsc_snapshot_cache.json & cases/case1_usbc_ldo_power/{bad_spec,spec}.json
+      const CACHE = {
+        C2765186: { model: "TYPE-C 16PIN 2MD(073)", pkg: "SMD", actual: "Type-C 16P", stock: 1057480, moq: 20 },
+        C47945:   { model: "TLV70033DCKR", pkg: "SC-70-5", actual: "LDO 3.3V 200mA", stock: 30210, moq: 5 },
+        C1525:    { model: "CL05B104KO5NNNC", pkg: "0402", actual: "100nF 16V X7R", stock: 0, moq: 100 },
+        C307331:  { model: "CL05B104KB54PNC", pkg: "0402", actual: "100nF 50V X7R", stock: 4045600, moq: 100 },
+        C25744:   { model: "0402WGF1002TCE", pkg: "0402", actual: "10kΩ ±1%", stock: 12570700, moq: 100 },
+        C11702:   { model: "0402WGF1001TCE", pkg: "0402", actual: "1kΩ ±1%", stock: 8924200, moq: 100 },
+        C25905:   { model: "0402WGF5101TCE", pkg: "0402", actual: "5.1kΩ ±1%", stock: 5728900, moq: 100 },
+        C15525:   { model: "CL05A106MQ5NUNC", pkg: "0402", actual: "10uF 6.3V X5R", stock: 2036800, moq: 100 },
+        C22355736:{ model: "XL-1005UBC", pkg: "0402", actual: "Blue LED 465nm", stock: 270050, moq: 50 },
+        C5379041: { model: "1625854-3", pkg: "0603", actual: "SMD Test Point", stock: 75, moq: 5 }
+      };
+
+      const fixStock = document.getElementById("fixStock");
+      const fixVal = document.getElementById("fixVal");
+      const fixCc = document.getElementById("fixCc");
+      const presetBad = document.getElementById("presetBad");
+      const presetGood = document.getElementById("presetGood");
+
+      function fmtNum(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+      function setGate(cardId, pillId, subId, ok, subText) {
+        const card = document.getElementById(cardId);
+        const pill = document.getElementById(pillId);
+        card.className = "gate-card " + (ok ? "pass" : "fail");
+        pill.className = "pill-state " + (ok ? "pass" : "fail");
+        pill.textContent = ok ? "PASS" : "BLOCKED";
+        document.getElementById(subId).textContent = subText;
+      }
+
+      function renderSim() {
+        const sOk = fixStock.checked;
+        const vOk = fixVal.checked;
+        const cOk = fixCc.checked;
+        const allOk = sOk && vOk && cOk;
+
+        presetBad.classList.toggle("active", !sOk && !vOk && !cOk);
+        presetGood.classList.toggle("active", allOk);
+
+        document.getElementById("wrapFixStock").className = "fix-toggle " + (sOk ? "fixed" : "broken");
+        document.getElementById("wrapFixVal").className = "fix-toggle " + (vOk ? "fixed" : "broken");
+        document.getElementById("wrapFixCc").className = "fix-toggle " + (cOk ? "fixed" : "broken");
+
+        setGate("gateSpec", "gateSpecPill", "gateSpecSub", cOk,
+          cOk ? "CC1/CC2 5.1kΩ 下拉完整 · 0 单脚网" : "命中 USBC_CC_PULLDOWN_MISSING (×2)");
+        setGate("gateStock", "gateStockPill", "gateStockSub", sOk,
+          sOk ? "全量器件 stock > 0 且满足 min_stock" : "命中 LCSC_OUT_OF_STOCK (C1525 stock=0)");
+        setGate("gateParam", "gateParamPill", "gateParamSub", vOk,
+          vOk ? "阻容标称值与关键词全部匹配" : "命中 LCSC_VALUE_MISMATCH (10kΩ ≠ 100Ω)");
+
+        const rows = [
+          { ref: "J1", lcsc: "C2765186", exp: "TYPE-C", state: "ok", tag: "PASS" },
+          { ref: "U1", lcsc: "C47945", exp: "TLV70033", state: "ok", tag: "PASS" },
+          { ref: "C2", lcsc: sOk ? "C307331" : "C1525", exp: "100nF", state: sOk ? "fixed" : "fail", tag: sOk ? "FIXED" : "STOCK=0" },
+          { ref: "R3", lcsc: vOk ? "C11702" : "C25744", exp: vOk ? "1kΩ" : "100Ω", state: vOk ? "fixed" : "fail", tag: vOk ? "FIXED" : "VAL ERR" },
+          { ref: "LED1", lcsc: "C22355736", exp: "LED, BLUE", state: "ok", tag: "PASS" }
+        ];
+        if (cOk) {
+          rows.splice(1, 0,
+            { ref: "R1", lcsc: "C25905", exp: "5.1kΩ (CC1)", state: "fixed", tag: "ADDED" },
+            { ref: "R2", lcsc: "C25905", exp: "5.1kΩ (CC2)", state: "fixed", tag: "ADDED" }
+          );
+        }
+        if (allOk) {
+          rows.push(
+            { ref: "C1,C3", lcsc: "C15525", exp: "10uF", state: "ok", tag: "PASS" },
+            { ref: "TP1", lcsc: "C5379041", exp: "bom:false", state: "ok", tag: "NO-BOM" }
+          );
+        }
+
+        const tbody = document.getElementById("simTableBody");
+        tbody.innerHTML = rows.map(function (r) {
+          const p = CACHE[r.lcsc];
+          const trCls = r.state === "fail" ? "row-fail" : (r.state === "fixed" ? "row-fixed" : "");
+          const pillCls = r.state === "fail" ? "fail" : "pass";
+          const stCls = p.stock === 0 ? "stock-num stock-zero" : "stock-num stock-ok";
+          return '<tr class="' + trCls + '">' +
+            '<td><strong>' + r.ref + '</strong></td>' +
+            '<td class="mono">' + r.lcsc + '</td>' +
+            '<td><div>' + p.model + '</div><div style="font-size:10.5px;color:var(--muted);">' + p.pkg + '</div></td>' +
+            '<td class="mono">' + r.exp + '</td>' +
+            '<td class="mono">' + p.actual + '</td>' +
+            '<td class="' + stCls + '">' + fmtNum(p.stock) + ' <span style="color:var(--muted);font-weight:400;">(' + p.moq + ')</span></td>' +
+            '<td><span class="pill-state ' + pillCls + '">' + r.tag + '</span></td>' +
+          '</tr>';
+        }).join("");
+
+        const specIssues = [];
+        if (!cOk) {
+          specIssues.push(
+            { severity: "warning", code: "SINGLE_PIN_NET", message: "网络 'CC1' 仅连接了单脚 J1.A5", ref: "J1" },
+            { severity: "warning", code: "SINGLE_PIN_NET", message: "网络 'CC2' 仅连接了单脚 J1.B5", ref: "J1" },
+            { severity: "error", code: "USBC_CC_PULLDOWN_MISSING", message: "USB-C 网络 'CC1' 缺少接至 GND 的 5.1kΩ 下拉电阻" },
+            { severity: "error", code: "USBC_CC_PULLDOWN_MISSING", message: "USB-C 网络 'CC2' 缺少接至 GND 的 5.1kΩ 下拉电阻" }
+          );
+        }
+        const gateIssues = [];
+        if (!sOk) {
+          gateIssues.push({ severity: "error", code: "LCSC_OUT_OF_STOCK", lcsc: "C1525", refs: ["C2"], stock: 0, message: "C1525 (C2) 实时库存为 0（缺货）" });
+        }
+        if (!vOk) {
+          gateIssues.push({ severity: "error", code: "LCSC_VALUE_MISMATCH", lcsc: "C25744", refs: ["R3"], expected_value: "100Ω", actual_model: "0402WGF1002TCE", message: "阻值不匹配: 期望 100Ω, 实际 Resistance=10kΩ" });
+        }
+
+        const out = {
+          ok: allOk,
+          project_name: allOk ? "Case1_USBC_LDO_3V3" : "Case1_USBC_LDO_Bad",
+          spec_issues: specIssues,
+          lcsc_gate: {
+            ok: sOk && vOk,
+            source: "cases/lcsc_snapshot_cache.json",
+            issues: gateIssues
+          }
+        };
+        document.getElementById("termCmd").textContent = allOk
+          ? "$ lceda-flow preflight case1/spec.json"
+          : "$ lceda-flow preflight case1/bad_spec.json";
+        const rcEl = document.getElementById("termRc");
+        rcEl.className = "term-rc " + (allOk ? "pass" : "fail");
+        rcEl.textContent = allOk ? "EXIT RC=0" : "EXIT RC=2";
+        document.getElementById("termOutput").textContent = JSON.stringify(out, null, 2);
+      }
+
+      fixStock.addEventListener("change", renderSim);
+      fixVal.addEventListener("change", renderSim);
+      fixCc.addEventListener("change", renderSim);
+      presetBad.addEventListener("click", function () {
+        fixStock.checked = false; fixVal.checked = false; fixCc.checked = false; renderSim();
+      });
+      presetGood.addEventListener("click", function () {
+        fixStock.checked = true; fixVal.checked = true; fixCc.checked = true; renderSim();
+      });
+      renderSim();
+
+      /* -------- Case 2 Diff Viewer -------- */
+      const curtainRange = document.getElementById("curtainRange");
+      const curtainTop = document.getElementById("curtainTop");
+      const curtainLine = document.getElementById("curtainLine");
+      const curtainHandle = document.getElementById("curtainHandle");
+      const curtainPct = document.getElementById("curtainPct");
+      function updateCurtain(val) {
+        const pct = Math.max(0, Math.min(100, Number(val)));
+        curtainTop.style.clipPath = "inset(0 " + (100 - pct) + "% 0 0)";
+        curtainLine.style.left = pct + "%";
+        curtainHandle.style.left = pct + "%";
+        curtainPct.textContent = pct + "%";
+      }
+      curtainRange.addEventListener("input", function (e) { updateCurtain(e.target.value); });
+      updateCurtain(50);
+
+      let blinkState = "v1";
+      let blinkTimer = null;
+      const blinkImg = document.getElementById("blinkImg");
+      const blinkLabel = document.getElementById("blinkLabel");
+      const blinkSwitchBtn = document.getElementById("blinkSwitchBtn");
+      const blinkAutoBtn = document.getElementById("blinkAutoBtn");
+      function toggleBlink() {
+        blinkState = blinkState === "v1" ? "v2" : "v1";
+        blinkImg.src = blinkState === "v1" ? "images/case2_v1_pcb.png" : "images/case2_v2_patch_pcb.png";
+        blinkLabel.textContent = blinkState === "v1"
+          ? "V1 BASE · LED+DIV V1 · R2=10kΩ"
+          : "V2 PATCH · LED+DIV V2 · R2=4.7kΩ (+TP1 2mm)";
+        blinkSwitchBtn.textContent = blinkState === "v1" ? "切换至 V2" : "切换至 V1";
+      }
+      blinkSwitchBtn.addEventListener("click", toggleBlink);
+      blinkAutoBtn.addEventListener("click", function () {
+        if (blinkTimer) {
+          clearInterval(blinkTimer); blinkTimer = null;
+          blinkAutoBtn.textContent = "自动闪烁: 关";
+        } else {
+          blinkTimer = setInterval(toggleBlink, 950);
+          blinkAutoBtn.textContent = "自动闪烁: 开";
+        }
+      });
+
+      const diffPanels = {
+        curtain: document.getElementById("diffCurtain"),
+        blink: document.getElementById("diffBlink"),
+        side: document.getElementById("diffSide"),
+        vector: document.getElementById("diffVector")
+      };
+      document.querySelectorAll("[data-diff-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const mode = btn.getAttribute("data-diff-mode");
+          document.querySelectorAll("[data-diff-mode]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          Object.keys(diffPanels).forEach(function (k) { diffPanels[k].classList.toggle("hidden", k !== mode); });
+          if (mode !== "blink" && blinkTimer) {
+            clearInterval(blinkTimer); blinkTimer = null;
+            blinkAutoBtn.textContent = "自动闪烁: 关";
+          }
+        });
+      });
+
+      // Graceful fallback for images/case2_patch_diff.svg
+      function attachCase2Fallback() {
+        const img = document.getElementById("case2VectorImg");
+        if (!img) return;
+        img.addEventListener("error", function () {
+          document.getElementById("case2VectorSlot").innerHTML =
+            '<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Case 2 surgical patch schematic fallback">' +
+              '<rect width="680" height="300" rx="8" fill="#0b1220"/>' +
+              '<rect x="44" y="34" width="592" height="232" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2"/>' +
+              '<text x="64" y="60" font-family="Microsoft YaHei,Arial,sans-serif" font-size="13" font-weight="700" fill="#e2e8f0">Case 2 Surgical Patch Summary (vector SVG pending: images/case2_patch_diff.svg)</text>' +
+              '<g stroke="#059669" stroke-width="4" fill="none" stroke-linecap="round">' +
+                '<polyline points="110,120 260,120 260,96 420,96"/>' +
+                '<polyline points="110,165 260,165 260,210"/>' +
+                '<polyline points="420,96 490,96 490,150"/>' +
+              '</g>' +
+              '<g stroke="#f59e0b" stroke-width="4" stroke-dasharray="10 5" fill="none" stroke-linecap="round">' +
+                '<polyline points="295,212 455,212 455,180 560,180"/>' +
+              '</g>' +
+              '<circle cx="170" cy="165" r="7" fill="#0b1220" stroke="#10b981" stroke-width="2.5"/>' +
+              '<circle cx="420" cy="150" r="7" fill="#0b1220" stroke="#10b981" stroke-width="2.5"/>' +
+              '<circle cx="490" cy="150" r="7" fill="#0b1220" stroke="#10b981" stroke-width="2.5"/>' +
+              '<rect x="546" y="168" width="28" height="24" rx="3" fill="#d97706"/>' +
+              '<text x="560" y="210" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#fde68a">TP1 (+2mm Y)</text>' +
+              '<text x="64" y="246" font-family="Consolas,monospace" font-size="11.5" fill="#6ee7b7">Frozen: 28/36 segs (77.8%) + 3/3 vias (100%)</text>' +
+              '<text x="410" y="246" font-family="Consolas,monospace" font-size="11.5" fill="#fbbf24">Rerouted: VSENSE (6 segs)</text>' +
+            '</svg>';
+        }, { once: true });
+      }
+      attachCase2Fallback();
+
+      /* -------- Case 3 FPC Bend Bridge Viewer -------- */
+      const fpcPanels = {
+        split: document.getElementById("fpcSplit"),
+        pcb: document.getElementById("fpcPcbOnly"),
+        xray: document.getElementById("fpcXrayOnly")
+      };
+      document.querySelectorAll("[data-fpc-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const mode = btn.getAttribute("data-fpc-mode");
+          document.querySelectorAll("[data-fpc-mode]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          Object.keys(fpcPanels).forEach(function (k) { fpcPanels[k].classList.toggle("hidden", k !== mode); });
+        });
+      });
+
+      // Exact data-driven fallback inline SVG matching cases/case3_fpc_keepout_bridge/spec.json + Drill_PTH_Through.DRL
+      function case3FallbackSvg() {
+        // Board 32x16 mm mapped into 640x320 (scale 20px/mm, offset 0,0) with margin
+        return '<svg viewBox="0 0 680 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Case 3 DRL X-Ray fallback">' +
+          '<defs><pattern id="fbH" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#d97706" stroke-width="2" opacity="0.5"/></pattern></defs>' +
+          '<rect width="680" height="350" fill="#f8fafc"/>' +
+          '<rect x="20" y="15" width="640" height="320" rx="16" fill="#0b1220" stroke="#334155" stroke-width="2.5"/>' +
+          '<rect x="280" y="15" width="120" height="320" fill="url(#fbH)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4"/>' +
+          '<text x="340" y="42" text-anchor="middle" font-family="Microsoft YaHei,Arial,sans-serif" font-size="12" font-weight="700" fill="#fbbf24">FOLD ZONE</text>' +
+          '<text x="340" y="60" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#fde68a">x: 13.0–19.0 mm</text>' +
+          '<text x="340" y="318" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="700" fill="#6ee7b7">DRILLS = 0</text>' +
+          '<rect x="102" y="135" width="36" height="80" rx="4" fill="#1e293b" stroke="#94a3b8"/>' +
+          '<text x="120" y="126" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#e2e8f0">J1 (5,8)</text>' +
+          '<rect x="200" y="114" width="32" height="22" rx="2" fill="#d97706"/>' +
+          '<text x="216" y="106" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#e2e8f0">R1 (9.8,10.5)</text>' +
+          '<rect x="454" y="114" width="32" height="22" rx="2" fill="#d97706"/>' +
+          '<text x="470" y="106" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#e2e8f0">R2 (22.5,10.5)</text>' +
+          '<rect x="554" y="164" width="32" height="22" rx="2" fill="#0284c7" stroke="#7dd3fc"/>' +
+          '<text x="570" y="156" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#7dd3fc">LED1 BOT (27.5,8)</text>' +
+          '<line x1="232" y1="125" x2="454" y2="125" stroke="#10b981" stroke-width="4"/>' +
+          '<line x1="138" y1="195" x2="540" y2="195" stroke="#10b981" stroke-width="4"/>' +
+          '<line x1="480" y1="175" x2="554" y2="175" stroke="#38bdf8" stroke-width="4"/>' +
+          // Exact DRL coords (y inverted for SVG: svgY = 15 + (16 - y_mm)*20)
+          '<circle cx="480" cy="175" r="9" fill="#0b1220" stroke="#34d399" stroke-width="3"/>' +
+          '<circle cx="480" cy="175" r="3.5" fill="#fff"/>' +
+          '<text x="480" y="218" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#a7f3d0">Via (23.0, 8.0)</text>' +
+          '<circle cx="540" cy="195" r="9" fill="#0b1220" stroke="#34d399" stroke-width="3"/>' +
+          '<circle cx="540" cy="195" r="3.5" fill="#fff"/>' +
+          '<text x="546" y="238" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#a7f3d0">Via (26.0, 7.0)</text>' +
+        '</svg>';
+      }
+      ["case3XrayImgSplit", "case3XrayImgOnly"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("error", function () {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = case3FallbackSvg();
+          el.replaceWith(wrap.firstChild);
+        }, { once: true });
+      });
+
+      /* -------- Gallery -------- */
+      const GALLERY = [
+        { type: "pcb", title: "Case 1 · USB-C LDO", src: "images/case1_usbc_ldo_pcb.png", meta: "10 comps · 11 holes · 86 EDA segs · DRC=0" },
+        { type: "sch", title: "Case 1 · USB-C LDO", src: "images/case1_usbc_ldo_sch.png", meta: "27 wired pins · 7 NC · sch_Drc=0" },
+        { type: "pcb", title: "Case 2 V1 · Base", src: "images/case2_v1_pcb.png", meta: "R2=10kΩ · 3 vias · BOM=4 · DRC=0" },
+        { type: "sch", title: "Case 2 V1 · Base", src: "images/case2_v1_sch.png", meta: "13 wired pins · sch_Drc=0" },
+        { type: "pcb", title: "Case 2 V2 · Patch", src: "images/case2_v2_patch_pcb.png", meta: "77.8% frozen · BOM=5 · DRC=0" },
+        { type: "sch", title: "Case 2 V2 · Patch", src: "images/case2_v2_patch_sch.png", meta: "R2→C25900 (4.7kΩ) · sch_Drc=0" },
+        { type: "pcb", title: "Case 3 · FPC Bridge", src: "images/case3_fpc_bridge_pcb.png", meta: "2 unique vias · 0 bridge drills · DRC=0" },
+        { type: "sch", title: "Case 3 · FPC Bridge", src: "images/case3_fpc_bridge_sch.png", meta: "10 wired pins · sch_Drc=0" }
+      ];
+
+      const galleryGrid = document.getElementById("galleryGrid");
+      GALLERY.forEach(function (item) {
+        const card = document.createElement("article");
+        card.className = "g-card";
+        card.setAttribute("data-gal-type", item.type);
+
+        const media = document.createElement("div");
+        media.className = "g-media" + (item.type === "sch" ? " is-sch" : "");
+
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.title + " " + item.type.toUpperCase();
+        img.addEventListener("error", function () {
+          media.classList.add("is-sch");
+          media.style.cursor = "default";
+          media.innerHTML =
+            '<div class="g-fallback">' +
+              '<strong>' + item.src + '</strong>' +
+              '<span>Native schematic render slot</span>' +
+              '<span style="color:#64748b;font-size:10.5px;">Auto-loads once exported via lceda-pro</span>' +
+            '</div>';
+        }, { once: true });
+        media.addEventListener("click", function () {
+          if (media.querySelector("img")) openLightbox(item.src, item.title + " (" + item.src + ")");
+        });
+        media.appendChild(img);
+
+        const body = document.createElement("div");
+        body.className = "g-body";
+        body.innerHTML =
+          '<div class="g-title"><span>' + item.title + '</span><span class="g-type ' + item.type + '">' + item.type.toUpperCase() + '</span></div>' +
+          '<div class="g-meta">' + item.meta + '</div>';
+
+        card.appendChild(media);
+        card.appendChild(body);
+        galleryGrid.appendChild(card);
+      });
+
+      document.querySelectorAll("[data-gal-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const f = btn.getAttribute("data-gal-filter");
+          document.querySelectorAll("[data-gal-filter]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          galleryGrid.querySelectorAll(".g-card").forEach(function (c) {
+            c.classList.toggle("hidden", f !== "all" && c.getAttribute("data-gal-type") !== f);
+          });
+        });
+      });
+
+      /* -------- Copyable CLI / MCP / Pitch -------- */
+      const SNIPPETS = {
+        cli: {
+          label: "bash · 零 Key 一键复现与 HTML 报告",
+          wrap: false,
+          text: [
+            "# 1. 检查本机嘉立创EDA专业版 CLI (v4.1.70+, 已测 v4.1.100.53085c8e)",
+            "python3 -m lceda_flow.cli doctor",
+            "",
+            "# 2. 运行全部纯标准库单元测试 (0 第三方 pip 依赖)",
+            "python3 -m unittest discover -s tests -v",
+            "",
+            "# 3. 体验反面案例三重拦截 (退出码 RC=2)",
+            "python3 -m lceda_flow.cli preflight cases/case1_usbc_ldo_power/bad_spec.json --cache cases/lcsc_snapshot_cache.json",
+            "",
+            "# 4. 一键复现全部 3 个真机案例 (生成 .eprj3 / .epro2 / Gerber / BOM / CPL / PNG)",
+            "python3 scripts/run_cases.py",
+            "",
+            "# 5. 生成交互式单文件验收报告 (可选)",
+            "python3 -m lceda_flow.cli report --summary-json out/cases/SUMMARY.json --out out/report.html"
+          ].join("\n")
+        },
+        mcp: {
+          label: "json · mcpServers 配置 (Claude Code / Cursor / Codex / Antigravity / OpenCode)",
+          wrap: false,
+          text: JSON.stringify({
+            mcpServers: {
+              "lceda-native-flow": {
+                command: "python3",
+                args: ["-m", "lceda_flow.mcp_server"],
+                cwd: "/path/to/lceda-native-flow",
+                env: {
+                  PYTHONUNBUFFERED: "1"
+                }
+              }
+            }
+          }, null, 2) + "\n\n// Exposed stdio JSON-RPC 2.0 tools (zero pip deps):\n// lceda_doctor | lceda_list_cases | lceda_preflight | lceda_audit | lceda_build | lceda_patch"
+        },
+        pitch: {
+          label: "text · 报名摘要 / 评审 30 秒 Elevator Pitch（可直接复制）",
+          wrap: true,
+          text: "【项目名称】lceda-native-flow：100% 嘉立创原生闭环 AI 画板工作流（零 KiCad 依赖 · 零第三方 pip 依赖）\n" +
+                "【核心突破】以声明式 board_spec.json 为唯一中性源直连 lceda-pro CLI 与文件夹化 .eprj3 工程，完整打通：\n" +
+                "  1. 前置三重防翻车门禁：实时扫描立创库存/MOQ（拦截缺货 C1525），交叉比对阻容值（拦截 C25744 10kΩ≠100Ω），确定性 ERC（拦截 USB-C 漏接 CC1/CC2 5.1kΩ 下拉）；\n" +
+                "  2. 免登录 HALF_OFFLINE .eprj3 引导 + 零警告原理图合成 + 真实 .efoo 焊盘提取；\n" +
+                "  3. 纯 Python A*/PathFinder 协商布线与微创冻结改板（Case 2 V2 冻结 28/36 = 77.8% 走线与 3/3 = 100% 过孔，1 轮收敛）；\n" +
+                "  4. 冷启动重开严格 DRC 清零 + 纯 stdlib 四联检审计（Case 3 FPC 折弯桥 13..19mm .DRL 钻孔数 == 0，BOM 剔除 TP* 且全量有货）；\n" +
+                "  5. 原生 stdio MCP Server（6 工具）+ 跨宿主 Agent Skill + 离线交互式 HTML 工作台 showcase.html。\n" +
+                "【实测成绩】JLCEDA Pro 4.1.100.53085c8e 上 5/5 案例全通过（sch=0, pcb=0, rat=0），纯 stdlib 单测全过，零 Key 可复现。"
+        }
+      };
+
+      const snipLabel = document.getElementById("snipLabel");
+      const snipContent = document.getElementById("snipContent");
+      const copyBtn = document.getElementById("copyBtn");
+      let activeSnip = "cli";
+      function renderSnip(k) {
+        activeSnip = k;
+        snipLabel.textContent = SNIPPETS[k].label;
+        snipContent.textContent = SNIPPETS[k].text;
+        snipContent.classList.toggle("wrap-text", SNIPPETS[k].wrap);
+        copyBtn.textContent = "复制内容";
+        copyBtn.classList.remove("copied");
+      }
+      document.querySelectorAll("[data-snip]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-snip]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          renderSnip(btn.getAttribute("data-snip"));
+        });
+      });
+      copyBtn.addEventListener("click", function () {
+        const text = SNIPPETS[activeSnip].text;
+        function done() {
+          copyBtn.textContent = "已复制 ✓";
+          copyBtn.classList.add("copied");
+          setTimeout(function () {
+            copyBtn.textContent = "复制内容";
+            copyBtn.classList.remove("copied");
+          }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      });
+      renderSnip("cli");
+
+      /* -------- Lightbox -------- */
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxTitle = document.getElementById("lightboxTitle");
+      function openLightbox(src, title) {
+        lightboxImg.src = src;
+        lightboxTitle.textContent = title;
+        lightbox.classList.remove("hidden");
+      }
+      function closeLightbox() {
+        lightbox.classList.add("hidden");
+        lightboxImg.src = "";
+      }
+      document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLightbox(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLightbox(); });
+      document.querySelectorAll("[data-zoom-src]").forEach(function (card) {
+        card.addEventListener("click", function () {
+          openLightbox(card.getAttribute("data-zoom-src"), card.getAttribute("data-zoom-title"));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
