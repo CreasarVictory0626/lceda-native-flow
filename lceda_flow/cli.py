@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -23,10 +24,58 @@ from .pcb import (
 from .schematic import build_native_schematic, locate_eprj3_path
 from .session import LcedaSession, bootstrap_empty_eprj3
 from .spec import load_spec, validate_spec
+from .ui_report import generate_acceptance_report_html
 
 
 def _print_json(data: Any) -> None:
     print(json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def _print_summary(kind: str, data: dict[str, Any]) -> None:
+    ok_lbl = "PASS" if data.get("ok") else "FAIL"
+    if kind == "doctor":
+        print(f"[{ok_lbl}] lceda-pro doctor | version={data.get('version', 'unknown')} | binary={data.get('binary', '-')}")
+        if data.get("error"):
+            print(f"  error: {data['error']}")
+    elif kind == "preflight":
+        spec_all = data.get("spec_issues") or []
+        gate_all = (data.get("lcsc_gate") or {}).get("issues") or []
+        spec_errs = [i for i in spec_all if i.get("severity") == "error"]
+        spec_warns = [i for i in spec_all if i.get("severity") != "error"]
+        gate_errs = [i for i in gate_all if i.get("severity") == "error"]
+        gate_warns = [i for i in gate_all if i.get("severity") != "error"]
+        print(
+            f"[{ok_lbl}] preflight {data.get('project_name')} | "
+            f"spec_errors={len(spec_errs)} (warnings={len(spec_warns)}) | "
+            f"lcsc_errors={len(gate_errs)} (warnings={len(gate_warns)})"
+        )
+        for it in spec_errs + gate_errs:
+            print(f"  - [ERROR:{it.get('code')}] {it.get('message')}")
+        for it in spec_warns + gate_warns:
+            print(f"  - [WARN:{it.get('code')}] {it.get('message')}")
+    elif kind in ("build", "patch"):
+        rt = ((data.get("pcb") or {}).get("route")) or {}
+        cs = data.get("cold_start") or {}
+        print(
+            f"[{ok_lbl}] {kind} {data.get('project_name')} | elapsed={data.get('elapsed_s', '-')}s | "
+            f"frozen={rt.get('kept_frozen_segments', 0)} ({float(rt.get('frozen_segment_ratio') or 0.0) * 100:.1f}%) | "
+            f"new_segs={rt.get('new_segments', 0)} | drc=({cs.get('sch_errors', '-')}/{cs.get('pcb_errors', '-')})"
+        )
+    elif kind == "audit":
+        gb = data.get("gerber") or {}
+        bm = data.get("bom") or {}
+        print(
+            f"[{ok_lbl}] audit {data.get('project_name')} | drills={gb.get('total_drills', 0)} | "
+            f"keepout_hits={len(gb.get('keepout_hits') or [])} | bom_rows={bm.get('rows', 0)} | "
+            f"foreign_zips={len(data.get('foreign_gerber_zips') or [])}"
+        )
+    elif kind == "report":
+        print(
+            f"[{ok_lbl}] report written -> {data.get('out')} "
+            f"({data.get('bytes', 0):,} bytes, {data.get('passed', 0)}/{data.get('cases', 0)} passed)"
+        )
+    else:
+        _print_json(data)
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
@@ -34,10 +83,12 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         sess = LcedaSession(binary=args.lceda_bin)
         ver = sess.version_header()
         doc = sess.doctor()
-        _print_json({"ok": True, "version": ver, "binary": sess.binary, "doctor": doc})
+        res = {"ok": True, "version": ver, "binary": sess.binary, "doctor": doc}
+        _print_summary("doctor", res) if args.summary else _print_json(res)
         return 0
     except Exception as e:
-        _print_json({"ok": False, "error": str(e)})
+        res = {"ok": False, "error": str(e)}
+        _print_summary("doctor", res) if args.summary else _print_json(res)
         return 1
 
 
@@ -58,7 +109,7 @@ def cmd_preflight(args: argparse.Namespace) -> int:
         "spec_issues": spec_issues,
         "lcsc_gate": gate,
     }
-    _print_json(res)
+    _print_summary("preflight", res) if args.summary else _print_json(res)
     return 0 if ok else 2
 
 
@@ -74,7 +125,8 @@ def _run_build_pipeline(
 ) -> tuple[bool, dict[str, Any]]:
     t0 = time.time()
     out_dir.mkdir(parents=True, exist_ok=True)
-    snap = snapshot_path or (out_dir / "route_snapshot.json")
+    in_snap = snapshot_path if (snapshot_path is not None and reroute_nets is not None) else None
+    out_snap = out_dir / "route_snapshot.json"
 
     # 1. Pre-design deterministic gates
     spec_issues = validate_spec(spec)
@@ -106,7 +158,7 @@ def _run_build_pipeline(
         route_res = run_routing_for_spec(
             spec,
             extracted_pads,
-            snapshot_path=snap if reroute_nets is not None else None,
+            snapshot_path=in_snap,
             reroute_nets=reroute_nets,
         )
         segs = route_res.pop("segments")
@@ -115,14 +167,15 @@ def _run_build_pipeline(
             return False, {"ok": False, "stage": "routing", "route": route_res}
 
         apply_res = apply_routes_pours_and_silk(sess, spec, segs, vias)
-        save_route_snapshot(snap, segs, vias)
+        save_route_snapshot(out_snap, segs, vias)
 
         saved_files = export_manufacturing_artifacts(sess, spec["project_name"], out_dir)
         link_path = out_dir / f"{spec['project_name']}.eprj3"
         if link_path.is_symlink() or link_path.exists():
             link_path.unlink()
         try:
-            link_path.symlink_to(eprj3_path)
+            rel_target = os.path.relpath(eprj3_path.resolve(), out_dir.resolve())
+            link_path.symlink_to(rel_target)
         except OSError:
             pass
     finally:
@@ -179,7 +232,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         offline=args.offline,
         skip_cold_start=args.skip_cold_start,
     )
-    _print_json(report)
+    _print_summary("build", report) if args.summary else _print_json(report)
     return 0 if ok else 1
 
 
@@ -196,7 +249,7 @@ def cmd_patch(args: argparse.Namespace) -> int:
         reroute_nets=nets,
         skip_cold_start=args.skip_cold_start,
     )
-    _print_json(report)
+    _print_summary("patch", report) if args.summary else _print_json(report)
     return 0 if ok else 1
 
 
@@ -212,8 +265,18 @@ def cmd_audit(args: argparse.Namespace) -> int:
     )
     if args.report:
         save_audit_markdown(audit, args.report)
-    _print_json(audit)
+    _print_summary("audit", audit) if args.summary else _print_json(audit)
     return 0 if audit["ok"] else 1
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    res = generate_acceptance_report_html(
+        args.summary_json,
+        args.out,
+        title=args.title,
+    )
+    _print_summary("report", res) if args.summary else _print_json(res)
+    return 0 if res["ok"] else 1
 
 
 def cmd_agent(args: argparse.Namespace) -> int:
@@ -252,6 +315,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s_doc = sub.add_parser("doctor", help="检查本机 lceda-pro 客户端与连接状态")
     s_doc.add_argument("--lceda-bin", default=None)
+    s_doc.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
     s_doc.set_defaults(func=cmd_doctor)
 
     s_pre = sub.add_parser("preflight", help="前置门禁：校验 board_spec.json、电气规则、立创实时库存与参数")
@@ -259,6 +323,7 @@ def build_parser() -> argparse.ArgumentParser:
     s_pre.add_argument("--cache", default=None)
     s_pre.add_argument("--save-cache", default=None)
     s_pre.add_argument("--offline", action="store_true")
+    s_pre.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
     s_pre.set_defaults(func=cmd_preflight)
 
     s_bld = sub.add_parser("build", help="全流程原生构建 .eprj3 -> 协商布线 -> 覆铜 -> 冷启动 DRC -> 导出与四联检")
@@ -268,6 +333,7 @@ def build_parser() -> argparse.ArgumentParser:
     s_bld.add_argument("--cache", default=None)
     s_bld.add_argument("--offline", action="store_true")
     s_bld.add_argument("--skip-cold-start", action="store_true")
+    s_bld.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
     s_bld.set_defaults(func=cmd_build)
 
     s_pat = sub.add_parser("patch", help="微创增量改板：冻结未受影响走线，仅协商重布指定网络")
@@ -279,6 +345,7 @@ def build_parser() -> argparse.ArgumentParser:
     s_pat.add_argument("--cache", default=None)
     s_pat.add_argument("--offline", action="store_true")
     s_pat.add_argument("--skip-cold-start", action="store_true")
+    s_pat.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
     s_pat.set_defaults(func=cmd_patch)
 
     s_aud = sub.add_parser("audit", help="纯离线/在线四联检：Gerber/.DRL 禁孔区/BOM 测试点与库存/DRC 汇总")
@@ -288,7 +355,15 @@ def build_parser() -> argparse.ArgumentParser:
     s_aud.add_argument("--cache", default=None)
     s_aud.add_argument("--offline", action="store_true")
     s_aud.add_argument("--report", default=None)
+    s_aud.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
     s_aud.set_defaults(func=cmd_audit)
+
+    s_rep = sub.add_parser("report", help="生成离线单文件交互式 HTML 验收报告（零外链依赖）")
+    s_rep.add_argument("--summary-json", required=True, help="SUMMARY.json、build report 或 audit JSON 路径")
+    s_rep.add_argument("--out", required=True, help="输出 HTML 文件路径，如 out/report.html")
+    s_rep.add_argument("--title", default="lceda-native-flow Acceptance Report")
+    s_rep.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
+    s_rep.set_defaults(func=cmd_report)
 
     s_agt = sub.add_parser("agent", help="大模型闭环：自然语言 -> board_spec.json -> 门禁自修复 -> 可选一键构建")
     s_agt.add_argument("--prompt", required=True)

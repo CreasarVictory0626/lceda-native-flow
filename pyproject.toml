@@ -13,6 +13,7 @@ dependencies = []
 
 [project.scripts]
 lceda-flow = "lceda_flow.cli:main"
+lceda-flow-mcp = "lceda_flow.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["lceda_flow*"]
