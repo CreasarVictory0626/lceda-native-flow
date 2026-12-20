@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.venv/
+
+# Runtime & temp outputs
+out/
+*.log
+/tmp/
+.env
+*.secret
+*.key
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Local LCEDA transient backups
+*.bak
+*.tmp
+*.lck
