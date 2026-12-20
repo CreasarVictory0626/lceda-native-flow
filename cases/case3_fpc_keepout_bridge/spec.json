@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Case3_FPC_Keepout_Bridge",
+  "description": "案例 3：双翼 FPC 禁孔折弯桥示意板（13..19mm 折弯区严禁放器件、严禁打过孔，导出后自动解析原生 .DRL 断言钻孔数 == 0）",
+  "board": {
+    "width_mm": 32.0,
+    "height_mm": 16.0,
+    "corner_radius_mm": 0.8,
+    "layers": 2,
+    "keepout_zones": [
+      {
+        "name": "FPC_BEND_BRIDGE",
+        "x0_mm": 13.0,
+        "y0_mm": 0.0,
+        "x1_mm": 19.0,
+        "y1_mm": 16.0,
+        "layers": [1, 2],
+        "no_components": true,
+        "no_vias": true,
+        "no_pours": true,
+        "no_wires": false
+      }
+    ],
+    "silkscreen": [
+      {"text": "FOLD ZONE", "x_mm": 16.0, "y_mm": 13.8, "layer": 3, "size_mil": 30},
+      {"text": "NO VIA", "x_mm": 16.0, "y_mm": 2.2, "layer": 3, "size_mil": 30}
+    ]
+  },
+  "design_rules": {
+    "default_track_width_mm": 0.25,
+    "default_clearance_mm": 0.20,
+    "via_diameter_mm": 0.60,
+    "via_drill_mm": 0.30,
+    "min_board_edge_mm": 0.45
+  },
+  "power_ports": ["3V3"],
+  "ground_ports": ["GND"],
+  "routing": {
+    "grid_mm": 0.25,
+    "max_iterations": 25
+  },
+  "audit": {
+    "max_bom_excluded_prefixes": ["TP"],
+    "expect_zero_drills_in_keepouts": true
+  },
+  "components": [
+    {
+      "ref": "J1",
+      "lcsc": "C495537",
+      "role": "Wing A connector",
+      "min_stock": 50,
+      "bom": true,
+      "sch": {"x": 260, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 5.0, "y_mm": 8.0, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3", "2": "GND", "3": "GND", "4": "GND"}
+    },
+    {
+      "ref": "R1",
+      "lcsc": "C25077",
+      "role": "Wing A damping 10Ω",
+      "expected_value": "10Ω",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 520, "y": 460, "rot": 0},
+      "pcb": {"x_mm": 9.8, "y_mm": 10.5, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3", "2": "LED_DRV"}
+    },
+    {
+      "ref": "R2",
+      "lcsc": "C11702",
+      "role": "Wing B load 1kΩ",
+      "expected_value": "1kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 760, "y": 460, "rot": 0},
+      "pcb": {"x_mm": 22.5, "y_mm": 10.5, "layer": 1, "rot": 0},
+      "pins": {"1": "LED_DRV", "2": "LED_A"}
+    },
+    {
+      "ref": "LED1",
+      "lcsc": "C22355736",
+      "role": "Wing B indicator LED (bottom layer forces safe via outside bridge!)",
+      "expected_keywords": ["LED"],
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 960, "y": 460, "rot": 0},
+      "pcb": {"x_mm": 27.5, "y_mm": 8.0, "layer": 2, "rot": 180},
+      "pins": {"1": "GND", "2": "LED_A"}
+    }
+  ]
+}

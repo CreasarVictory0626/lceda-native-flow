@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Case2_LED_Driver_Patch",
+  "description": "案例 2 增量改板版：R2 从 10kΩ(C25744) 更换为 4.7kΩ(C25900) 并微调 TP1 坐标，仅重布 VSENSE 网络，LED_A/3V3/GND 100% 冻结。",
+  "board": {
+    "width_mm": 30.0,
+    "height_mm": 20.0,
+    "corner_radius_mm": 1.0,
+    "layers": 2,
+    "copper_pours": [
+      {"net": "GND", "layer": 2, "margin_mm": 0.45, "name": "GND_BOT"}
+    ],
+    "silkscreen": [
+      {"text": "LED+DIV V2", "x_mm": 15.0, "y_mm": 17.5, "layer": 3, "size_mil": 34}
+    ]
+  },
+  "design_rules": {
+    "default_track_width_mm": 0.25,
+    "default_clearance_mm": 0.20,
+    "via_diameter_mm": 0.60,
+    "via_drill_mm": 0.30,
+    "min_board_edge_mm": 0.40
+  },
+  "power_ports": ["3V3"],
+  "ground_ports": ["GND"],
+  "routing": {
+    "grid_mm": 0.25,
+    "max_iterations": 25
+  },
+  "audit": {
+    "max_bom_excluded_prefixes": ["TP"],
+    "expect_zero_drills_in_keepouts": true,
+    "require_drill": false
+  },
+  "components": [
+    {
+      "ref": "J1",
+      "lcsc": "C495537",
+      "role": "JST SH1.0-2P power header",
+      "min_stock": 50,
+      "bom": true,
+      "sch": {"x": 260, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 5.0, "y_mm": 10.0, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3", "2": "GND", "3": "GND", "4": "GND"}
+    },
+    {
+      "ref": "R1",
+      "lcsc": "C11702",
+      "role": "Channel A 1kΩ",
+      "expected_value": "1kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 520, "y": 520, "rot": 0},
+      "pcb": {"x_mm": 14.0, "y_mm": 14.5, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3", "2": "LED_A"}
+    },
+    {
+      "ref": "LED1",
+      "lcsc": "C22355736",
+      "role": "Channel A Blue LED",
+      "expected_keywords": ["LED"],
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 740, "y": 520, "rot": 0},
+      "pcb": {"x_mm": 22.0, "y_mm": 14.5, "layer": 1, "rot": 0},
+      "pins": {"1": "GND", "2": "LED_A"}
+    },
+    {
+      "ref": "R2",
+      "lcsc": "C25900",
+      "role": "Divider top 4.7kΩ (swapped from 10kΩ!)",
+      "expected_value": "4.7kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 520, "y": 320, "rot": 0},
+      "pcb": {"x_mm": 14.0, "y_mm": 6.0, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3", "2": "VSENSE"}
+    },
+    {
+      "ref": "R3",
+      "lcsc": "C25744",
+      "role": "Divider bottom 10kΩ",
+      "expected_value": "10kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 740, "y": 320, "rot": 0},
+      "pcb": {"x_mm": 22.0, "y_mm": 6.0, "layer": 1, "rot": 0},
+      "pins": {"1": "VSENSE", "2": "GND"}
+    },
+    {
+      "ref": "TP1",
+      "lcsc": "C5379041",
+      "role": "VSENSE Test Point (nudged)",
+      "min_stock": 10,
+      "bom": false,
+      "is_test_point": true,
+      "sch": {"x": 920, "y": 320, "rot": 0},
+      "pcb": {"x_mm": 26.5, "y_mm": 8.0, "layer": 1, "rot": 0},
+      "pins": {"1": "VSENSE"}
+    }
+  ]
+}

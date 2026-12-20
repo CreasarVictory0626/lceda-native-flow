@@ -1,0 +1,189 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Case1_USBC_LDO_3V3",
+  "description": "案例 1：USB-C 5V→3.3V LDO 电源小板（已修复缺货 C1525→C307331、错参电阻→C11702 1kΩ、补齐 CC1/CC2 5.1kΩ 下拉，含排除 BOM 的 TP1 测试点）",
+  "board": {
+    "width_mm": 40.0,
+    "height_mm": 24.0,
+    "corner_radius_mm": 1.2,
+    "layers": 2,
+    "copper_pours": [
+      {"net": "GND", "layer": 2, "margin_mm": 0.45, "name": "GND_BOT"}
+    ],
+    "keepout_zones": [
+      {
+        "name": "USBC_PEG_TOP",
+        "x0_mm": 7.9,
+        "y0_mm": 13.9,
+        "x1_mm": 9.3,
+        "y1_mm": 15.5,
+        "layers": [1, 2],
+        "no_components": false,
+        "no_vias": true,
+        "audit_drills": false,
+        "no_pours": false,
+        "no_wires": true
+      },
+      {
+        "name": "USBC_PEG_BOT",
+        "x0_mm": 7.9,
+        "y0_mm": 8.5,
+        "x1_mm": 9.3,
+        "y1_mm": 10.1,
+        "layers": [1, 2],
+        "no_components": false,
+        "no_vias": true,
+        "audit_drills": false,
+        "no_pours": false,
+        "no_wires": true
+      }
+    ],
+    "silkscreen": [
+      {"text": "USBC 5V-3V3", "x_mm": 22.0, "y_mm": 21.2, "layer": 3, "size_mil": 36},
+      {"text": "lceda-native-flow", "x_mm": 22.0, "y_mm": 2.4, "layer": 3, "size_mil": 28}
+    ]
+  },
+  "design_rules": {
+    "default_track_width_mm": 0.16,
+    "default_clearance_mm": 0.14,
+    "via_diameter_mm": 0.60,
+    "via_drill_mm": 0.30,
+    "min_board_edge_mm": 0.40,
+    "netclasses": {
+      "PWR_RAIL": {"nets": ["VBUS", "3V3"], "track_width_mm": 0.18, "clearance_mm": 0.14}
+    }
+  },
+  "power_ports": ["VBUS", "3V3"],
+  "ground_ports": ["GND"],
+  "erc_checks": {
+    "require_usbc_cc_pulldown": true
+  },
+  "routing": {
+    "grid_mm": 0.20,
+    "max_iterations": 25,
+    "skip_pour_nets": []
+  },
+  "audit": {
+    "max_bom_excluded_prefixes": ["TP"],
+    "expect_zero_drills_in_keepouts": true
+  },
+  "components": [
+    {
+      "ref": "J1",
+      "lcsc": "C2765186",
+      "role": "USB Type-C 16P",
+      "expected_keywords": ["TYPE-C"],
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 220, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 7.5, "y_mm": 12.0, "layer": 1, "rot": 270},
+      "pins": {
+        "A1B12": "GND", "B1A12": "GND",
+        "A4B9": "VBUS", "B4A9": "VBUS",
+        "A5": "CC1", "B5": "CC2",
+        "A6": "NC", "B6": "NC", "A7": "NC", "B7": "NC",
+        "A8": "NC", "B8": "NC",
+        "13": "GND", "14": "GND"
+      }
+    },
+    {
+      "ref": "R1",
+      "lcsc": "C25905",
+      "role": "CC1 5.1kΩ pulldown",
+      "expected_value": "5.1kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 460, "y": 520, "rot": 0},
+      "pcb": {"x_mm": 16.5, "y_mm": 17.5, "layer": 1, "rot": 0},
+      "pins": {"1": "CC1", "2": "GND"}
+    },
+    {
+      "ref": "R2",
+      "lcsc": "C25905",
+      "role": "CC2 5.1kΩ pulldown",
+      "expected_value": "5.1kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 460, "y": 320, "rot": 0},
+      "pcb": {"x_mm": 16.5, "y_mm": 6.5, "layer": 1, "rot": 0},
+      "pins": {"1": "CC2", "2": "GND"}
+    },
+    {
+      "ref": "C1",
+      "lcsc": "C15525",
+      "role": "10uF 0402 input cap",
+      "expected_value": "10uF",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 620, "y": 520, "rot": 0},
+      "pcb": {"x_mm": 19.0, "y_mm": 12.0, "layer": 1, "rot": 90},
+      "pins": {"1": "VBUS", "2": "GND"}
+    },
+    {
+      "ref": "U1",
+      "lcsc": "C47945",
+      "role": "TLV70033DCKR 3.3V LDO",
+      "expected_keywords": ["TLV70033"],
+      "min_stock": 50,
+      "bom": true,
+      "sch": {"x": 760, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 24.0, "y_mm": 12.0, "layer": 1, "rot": 180},
+      "pins": {"1": "VBUS", "2": "GND", "3": "VBUS", "4": "NC", "5": "3V3"}
+    },
+    {
+      "ref": "C2",
+      "lcsc": "C307331",
+      "role": "100nF 0402 output bypass",
+      "expected_value": "100nF",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 920, "y": 520, "rot": 0},
+      "pcb": {"x_mm": 29.0, "y_mm": 15.0, "layer": 1, "rot": 90},
+      "pins": {"1": "3V3", "2": "GND"}
+    },
+    {
+      "ref": "C3",
+      "lcsc": "C15525",
+      "role": "10uF 0402 output cap",
+      "expected_value": "10uF",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 920, "y": 320, "rot": 0},
+      "pcb": {"x_mm": 29.0, "y_mm": 9.0, "layer": 1, "rot": 90},
+      "pins": {"1": "3V3", "2": "GND"}
+    },
+    {
+      "ref": "R3",
+      "lcsc": "C11702",
+      "role": "1kΩ 0402 LED resistor",
+      "expected_value": "1kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 1080, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 33.5, "y_mm": 15.0, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3", "2": "LED_A"}
+    },
+    {
+      "ref": "LED1",
+      "lcsc": "C22355736",
+      "role": "Blue LED 0402",
+      "expected_keywords": ["LED", "BLUE"],
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 1240, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 36.0, "y_mm": 10.5, "layer": 1, "rot": 90},
+      "pins": {"1": "GND", "2": "LED_A"}
+    },
+    {
+      "ref": "TP1",
+      "lcsc": "C5379041",
+      "role": "3V3 Test Point (excluded from BOM)",
+      "min_stock": 10,
+      "bom": false,
+      "is_test_point": true,
+      "sch": {"x": 1080, "y": 560, "rot": 0},
+      "pcb": {"x_mm": 34.0, "y_mm": 6.0, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3"}
+    }
+  ]
+}

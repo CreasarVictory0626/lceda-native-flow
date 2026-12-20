@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Case1_USBC_LDO_Bad",
+  "description": "反面示例：含 3 个真实高频翻车点（1. C1525 实时缺货; 2. C25744 10kΩ 误标为 100Ω; 3. USB-C 漏接 CC1/CC2 5.1kΩ 下拉电阻），用于演示前置门禁拦截。",
+  "board": {
+    "width_mm": 38.0,
+    "height_mm": 22.0,
+    "corner_radius_mm": 1.0,
+    "layers": 2
+  },
+  "design_rules": {
+    "default_track_width_mm": 0.25,
+    "default_clearance_mm": 0.20,
+    "via_diameter_mm": 0.60,
+    "via_drill_mm": 0.30,
+    "min_board_edge_mm": 0.40
+  },
+  "power_ports": ["VBUS", "3V3"],
+  "ground_ports": ["GND"],
+  "erc_checks": {
+    "require_usbc_cc_pulldown": true
+  },
+  "components": [
+    {
+      "ref": "J1",
+      "lcsc": "C2765186",
+      "role": "USB Type-C 16P",
+      "expected_keywords": ["TYPE-C"],
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 240, "y": 400, "rot": 0},
+      "pcb": {"x_mm": 9.0, "y_mm": 11.0, "layer": 1, "rot": 270},
+      "pins": {
+        "A1B12": "GND", "B1A12": "GND",
+        "A4B9": "VBUS", "B4A9": "VBUS",
+        "A5": "CC1", "B5": "CC2",
+        "A6": "NC", "B6": "NC", "A7": "NC", "B7": "NC",
+        "A8": "NC", "B8": "NC",
+        "13": "GND", "14": "GND"
+      }
+    },
+    {
+      "ref": "U1",
+      "lcsc": "C47945",
+      "role": "3.3V LDO TLV70033DCKR",
+      "expected_keywords": ["TLV70033"],
+      "min_stock": 50,
+      "bom": true,
+      "sch": {"x": 620, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 22.0, "y_mm": 11.0, "layer": 1, "rot": 0},
+      "pins": {"1": "VBUS", "2": "GND", "3": "VBUS", "4": "NC", "5": "3V3"}
+    },
+    {
+      "ref": "C2",
+      "lcsc": "C1525",
+      "role": "100nF 0402 bypass (intentionally out-of-stock!)",
+      "expected_value": "100nF",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 820, "y": 460, "rot": 0},
+      "pcb": {"x_mm": 28.0, "y_mm": 14.0, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3", "2": "GND"}
+    },
+    {
+      "ref": "R3",
+      "lcsc": "C25744",
+      "role": "LED limit resistor (intentionally swapped 10k vs 100R!)",
+      "expected_value": "100Ω",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 960, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 30.0, "y_mm": 8.0, "layer": 1, "rot": 0},
+      "pins": {"1": "3V3", "2": "LED_A"}
+    },
+    {
+      "ref": "LED1",
+      "lcsc": "C22355736",
+      "role": "Blue LED 0402",
+      "expected_keywords": ["LED", "BLUE"],
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 1100, "y": 420, "rot": 0},
+      "pcb": {"x_mm": 34.0, "y_mm": 8.0, "layer": 1, "rot": 0},
+      "pins": {"1": "GND", "2": "LED_A"}
+    }
+  ]
+}
