@@ -16,3 +16,6 @@ lceda-flow = "lceda_flow.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["lceda_flow*"]
+
+[tool.setuptools.package-data]
+lceda_flow = ["templates/*.jsonl"]

@@ -116,7 +116,7 @@ def read_xlsx_rows(xlsx_path: str | Path) -> list[list[str]]:
         return rows
 
 
-def audit_gerber_zip(gerber_zip: Path, keepouts: list[dict[str, Any]]) -> dict[str, Any]:
+def audit_gerber_zip(gerber_zip: Path, keepouts: list[dict[str, Any]], require_drill: bool = True) -> dict[str, Any]:
     """Verify Gerber zip contains non-empty core layers and zero drills inside no_vias keepouts."""
     issues: list[dict[str, Any]] = []
     if not gerber_zip.is_file():
@@ -136,8 +136,9 @@ def audit_gerber_zip(gerber_zip: Path, keepouts: list[dict[str, Any]]) -> dict[s
             "top_copper": (".GTL", "TOP.GBR"),
             "bottom_copper": (".GBL", "BOTTOM.GBR"),
             "outline": (".GKO", "GM1", "OUTLINE.GBR"),
-            "drill": (".DRL", ".XLN"),
         }
+        if require_drill:
+            required["drill"] = (".DRL", ".XLN")
         found_layers: dict[str, Any] = {}
         drl_names: list[str] = []
         for label, exts in required.items():
@@ -167,7 +168,7 @@ def audit_gerber_zip(gerber_zip: Path, keepouts: list[dict[str, Any]]) -> dict[s
 
         keepout_hits: list[dict[str, Any]] = []
         for kz in keepouts:
-            if not kz.get("no_vias", False):
+            if not kz.get("no_vias", False) or not kz.get("audit_drills", True):
                 continue
             x0, y0, x1, y1 = float(kz["x0_mm"]), float(kz["y0_mm"]), float(kz["x1_mm"]), float(kz["y1_mm"])
             bad = [(x, y) for x, y in all_drills if x0 <= x <= x1 and y0 <= y <= y1]
@@ -272,13 +273,14 @@ def run_four_way_audit(
     pname = spec["project_name"]
     keepouts = (spec.get("board") or {}).get("keepout_zones") or []
     excluded = (spec.get("audit") or {}).get("max_bom_excluded_prefixes") or ["TP"]
+    require_drill = bool((spec.get("audit") or {}).get("require_drill", True))
 
     # Check no stray KiCad Gerber zip exists
     foreign_zips = [p.name for p in pdir.rglob("*.zip") if "kicad" in p.name.lower() or "jlcpcb_gerber" in p.name.lower()]
     gerber_zip = mfg / f"Gerber_LCEDA_{pname}.zip"
     bom_xlsx = mfg / f"BOM_LCEDA_{pname}.xlsx"
 
-    gerber_res = audit_gerber_zip(gerber_zip, keepouts)
+    gerber_res = audit_gerber_zip(gerber_zip, keepouts, require_drill=require_drill)
     bom_res = audit_bom_xlsx(bom_xlsx, excluded, Path(cache_path) if cache_path else None, offline=offline)
 
     drc_ok = False
@@ -292,6 +294,8 @@ def run_four_way_audit(
             "cold_start": bool(drc_report.get("cold_start", False)),
             "sch_errors": sch_errs,
             "pcb_errors": pcb_errs,
+            "ratline_count": drc_report.get("ratline_count", -1),
+            "pcb_groups_sample": (drc_report.get("pcb_groups") or [])[:10] if isinstance(drc_report.get("pcb_groups"), list) else drc_report.get("pcb_groups"),
             "ok": drc_ok,
         }
 

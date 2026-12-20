@@ -136,6 +136,104 @@ def _build_mst_pairs(pads: list[PadRect]) -> list[tuple[PadRect, PadRect]]:
     return pairs
 
 
+def _seg_dist(ax1: float, ay1: float, ax2: float, ay2: float, bx1: float, by1: float, bx2: float, by2: float) -> float:
+    """Exact minimum Euclidean distance between two 2D line segments."""
+    def _orient(px: float, py: float, qx: float, qy: float, rx: float, ry: float) -> float:
+        return (qy - py) * (rx - qx) - (qx - px) * (ry - qy)
+
+    def _on_seg(px: float, py: float, qx: float, qy: float, rx: float, ry: float) -> bool:
+        return min(px, rx) - 1e-9 <= qx <= max(px, rx) + 1e-9 and min(py, ry) - 1e-9 <= qy <= max(py, ry) + 1e-9
+
+    def _pt_seg(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
+        dx, dy = x2 - x1, y2 - y1
+        l2 = dx * dx + dy * dy
+        if l2 < 1e-12:
+            return math.hypot(px - x1, py - y1)
+        t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2))
+        return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+    o1 = _orient(ax1, ay1, ax2, ay2, bx1, by1)
+    o2 = _orient(ax1, ay1, ax2, ay2, bx2, by2)
+    o3 = _orient(bx1, by1, bx2, by2, ax1, ay1)
+    o4 = _orient(bx1, by1, bx2, by2, ax2, ay2)
+    if (o1 > 0) != (o2 > 0) and (o3 > 0) != (o4 > 0):
+        return 0.0
+    if abs(o1) < 1e-9 and _on_seg(ax1, ay1, bx1, by1, ax2, ay2):
+        return 0.0
+    if abs(o2) < 1e-9 and _on_seg(ax1, ay1, bx2, by2, ax2, ay2):
+        return 0.0
+    if abs(o3) < 1e-9 and _on_seg(bx1, by1, ax1, ay1, bx2, by2):
+        return 0.0
+    if abs(o4) < 1e-9 and _on_seg(bx1, by1, ax2, ay2, bx2, by2):
+        return 0.0
+    return min(
+        _pt_seg(ax1, ay1, bx1, by1, bx2, by2),
+        _pt_seg(ax2, ay2, bx1, by1, bx2, by2),
+        _pt_seg(bx1, by1, ax1, ay1, ax2, ay2),
+        _pt_seg(bx2, by2, ax1, ay1, ax2, ay2),
+    )
+
+
+def _find_exact_conflicts(
+    net_routes: dict[str, tuple[list[Segment], list[Via], list[tuple[int, int, int]]]],
+    rules: dict[str, Any],
+) -> set[str]:
+    """Check exact geometric clearance between different nets' segments & vias (catches off-grid stubs and crossings!)."""
+    bad: set[str] = set()
+    nets = sorted(net_routes.keys())
+    for i in range(len(nets)):
+        na = nets[i]
+        segs_a, vias_a, _ = net_routes[na]
+        _, ca = _net_rule(na, rules)
+        for j in range(i + 1, len(nets)):
+            nb = nets[j]
+            segs_b, vias_b, _ = net_routes[nb]
+            _, cb = _net_rule(nb, rules)
+            req_clr = max(ca, cb)
+            hit = False
+            for sa in segs_a:
+                for sb in segs_b:
+                    if sa.layer != sb.layer:
+                        continue
+                    need = (sa.width + sb.width) * 0.5 + req_clr - 0.005
+                    if _seg_dist(sa.x1, sa.y1, sa.x2, sa.y2, sb.x1, sb.y1, sb.x2, sb.y2) < need:
+                        hit = True
+                        break
+                if hit:
+                    break
+            if not hit:
+                for va in vias_a:
+                    for sb in segs_b:
+                        need = (va.diameter + sb.width) * 0.5 + req_clr - 0.005
+                        if _seg_dist(va.x, va.y, va.x, va.y, sb.x1, sb.y1, sb.x2, sb.y2) < need:
+                            hit = True
+                            break
+                    if hit:
+                        break
+            if not hit:
+                for vb in vias_b:
+                    for sa in segs_a:
+                        need = (vb.diameter + sa.width) * 0.5 + req_clr - 0.005
+                        if _seg_dist(vb.x, vb.y, vb.x, vb.y, sa.x1, sa.y1, sa.x2, sa.y2) < need:
+                            hit = True
+                            break
+                    if hit:
+                        break
+            if not hit:
+                for va in vias_a:
+                    for vb in vias_b:
+                        need = (va.diameter + vb.diameter) * 0.5 + req_clr - 0.005
+                        if math.hypot(va.x - vb.x, va.y - vb.y) < need:
+                            hit = True
+                            break
+                    if hit:
+                        break
+            if hit:
+                bad.add(na)
+                bad.add(nb)
+    return bad
+
+
 def _raster_seg_cells(
     x1: float, y1: float, x2: float, y2: float,
     inflate: float, grid: float, nx: int, ny: int,
@@ -300,19 +398,64 @@ def route_board(
                 vblocked[ix][iy] = True
         return blocked, vblocked
 
-    def nearest_free_cell(pad: PadRect, blocked: list[list[list[bool]]]) -> tuple[int, int, int]:
+    def nearest_free_cell(
+        pad: PadRect,
+        blocked: list[list[list[bool]]],
+        tw: float,
+        clr: float,
+        other_segs: list[Segment] | None = None,
+    ) -> tuple[int, int, int]:
         li = _layer_idx(pad.layer, nl) if pad.layer != 0 else 0
         ix = max(0, min(nx - 1, round(pad.cx / grid_mm)))
         iy = max(0, min(ny - 1, round(pad.cy / grid_mm)))
         if not blocked[li][ix][iy]:
             return (li, ix, iy)
-        for rad in range(1, 5):
+        # Check exact pad-to-cell escape stub against OTHER-net pads AND already-routed tracks!
+        cands: list[tuple[float, int, int, int]] = []
+        for rad in range(1, 9):
             for dx in range(-rad, rad + 1):
                 for dy in range(-rad, rad + 1):
+                    if max(abs(dx), abs(dy)) != rad:
+                        continue
                     tx, ty = ix + dx, iy + dy
-                    if 0 <= tx < nx and 0 <= ty < ny and not blocked[li][tx][ty]:
-                        return (li, tx, ty)
-        return (li, ix, iy)
+                    if not (0 <= tx < nx and 0 <= ty < ny) or blocked[li][tx][ty]:
+                        continue
+                    gx, gy = tx * grid_mm, ty * grid_mm
+                    # Strongly prefer axis-aligned straight escape along +X/-X/+Y/-Y
+                    perp = min(abs(gx - pad.cx), abs(gy - pad.cy))
+                    score = math.hypot(gx - pad.cx, gy - pad.cy) + perp * 3.0
+                    cands.append((score, li, tx, ty))
+        cands.sort()
+        for _, cl, tx, ty in cands:
+            gx, gy = tx * grid_mm, ty * grid_mm
+            stub_ok = True
+            for op in pads:
+                if op.net == pad.net:
+                    continue
+                if op.layer != 0 and _layer_idx(op.layer, nl) != cl:
+                    continue
+                ex0, ex1 = op.cx - op.w * 0.5 - tw * 0.5 - clr + 0.01, op.cx + op.w * 0.5 + tw * 0.5 + clr - 0.01
+                ey0, ey1 = op.cy - op.h * 0.5 - tw * 0.5 - clr + 0.01, op.cy + op.h * 0.5 + tw * 0.5 + clr - 0.01
+                if (
+                    _seg_dist(pad.cx, pad.cy, gx, gy, ex0, ey0, ex1, ey0) == 0.0
+                    or _seg_dist(pad.cx, pad.cy, gx, gy, ex1, ey0, ex1, ey1) == 0.0
+                    or _seg_dist(pad.cx, pad.cy, gx, gy, ex1, ey1, ex0, ey1) == 0.0
+                    or _seg_dist(pad.cx, pad.cy, gx, gy, ex0, ey1, ex0, ey0) == 0.0
+                    or (ex0 <= gx <= ex1 and ey0 <= gy <= ey1)
+                ):
+                    stub_ok = False
+                    break
+            if stub_ok and other_segs:
+                for osg in other_segs:
+                    if osg.net == pad.net or _layer_idx(osg.layer, nl) != cl:
+                        continue
+                    need = (tw + osg.width) * 0.5 + clr - 0.005
+                    if _seg_dist(pad.cx, pad.cy, gx, gy, osg.x1, osg.y1, osg.x2, osg.y2) < need:
+                        stub_ok = False
+                        break
+            if stub_ok:
+                return (cl, tx, ty)
+        return (cands[0][1], cands[0][2], cands[0][3]) if cands else (li, ix, iy)
 
     # Pre-cache static obstacle grids per net
     static_cache: dict[str, tuple[list[list[list[bool]]], list[list[bool]]]] = {}
@@ -331,30 +474,34 @@ def route_board(
 
     for it in range(1, max_iterations + 1):
         iters_used = it
-        # Build occupancy from current active net_routes
+        # Build inflated clearance occupancy from current active net_routes
         occ: dict[tuple[int, int, int], list[str]] = {}
         for n, (_, _, cells) in net_routes.items():
             for c in cells:
                 occ.setdefault(c, []).append(n)
 
-        conflicts = sum(1 for owners in occ.values() if len(set(owners)) > 1)
+        exact_bad = _find_exact_conflicts(net_routes, rules) if it > 1 else set()
+        conflicts = len(exact_bad)
         if it > 1 and conflicts == 0 and not unrouted:
             break
 
-        # Update history penalty on conflicted cells
+        # Update history penalty on conflicted cells & exact bad nets' cells
         if it > 1:
             for cell, owners in occ.items():
                 if len(set(owners)) > 1:
-                    history[cell] = history.get(cell, 0.0) + 1.5
+                    history[cell] = history.get(cell, 0.0) + 2.0
+            for bn in exact_bad:
+                for cell in net_routes[bn][2]:
+                    history[cell] = history.get(cell, 0.0) + 1.0
 
         unrouted = []
-        # On iter 1 route all; on later iters rip up only conflicted or unrouted nets
+        # On iter 1 route all; on later iters rip up ONLY conflicted nets (and route sequentially against hard occupancy!)
         if it == 1:
             rip_nets = list(nets_to_route)
         else:
-            bad = {n for owners in occ.values() if len(set(owners)) > 1 for n in owners}
-            missing = [n for n in nets_to_route if n not in net_routes]
-            rip_nets = sorted(bad | set(missing))
+            missing = {n for n in nets_to_route if n not in net_routes}
+            target_set = exact_bad | missing
+            rip_nets = [n for n in nets_to_route if n in target_set]
 
         for net in rip_nets:
             if net in net_routes:
@@ -364,7 +511,26 @@ def route_board(
                 del net_routes[net]
 
             tw, clr = _net_rule(net, rules)
-            blocked, vblocked = static_cache[net]
+            blocked_base, vblocked_base = static_cache[net]
+            # Copy base static obstacles and HARD-block already-committed other nets (exact segment + via clearance!)
+            blocked = [[list(col) for col in lay] for lay in blocked_base]
+            vblocked = [list(col) for col in vblocked_base]
+            for onet, (osegs, ovias, _) in net_routes.items():
+                _, oclr = _net_rule(onet, rules)
+                rc = max(clr, oclr)
+                for osg in osegs:
+                    li = _layer_idx(osg.layer, nl)
+                    for ix, iy in _raster_seg_cells(osg.x1, osg.y1, osg.x2, osg.y2, osg.width * 0.5 + tw * 0.5 + rc, grid_mm, nx, ny):
+                        blocked[li][ix][iy] = True
+                    for ix, iy in _raster_seg_cells(osg.x1, osg.y1, osg.x2, osg.y2, osg.width * 0.5 + via_d * 0.5 + rc, grid_mm, nx, ny):
+                        vblocked[ix][iy] = True
+                for ov in ovias:
+                    for l in range(nl):
+                        for ix, iy in _raster_seg_cells(ov.x, ov.y, ov.x, ov.y, ov.diameter * 0.5 + tw * 0.5 + rc, grid_mm, nx, ny):
+                            blocked[l][ix][iy] = True
+                    for ix, iy in _raster_seg_cells(ov.x, ov.y, ov.x, ov.y, ov.diameter * 0.5 + via_d * 0.5 + rc, grid_mm, nx, ny):
+                        vblocked[ix][iy] = True
+
             pairs = _build_mst_pairs(pads_by_net[net])
             segs_n: list[Segment] = []
             vias_n: list[Via] = []
@@ -372,21 +538,25 @@ def route_board(
             ok_net = True
             via_cost = 6.0
 
+            committed_segs = list(kept_segs) + [s for _, (osegs, _, _) in net_routes.items() for s in osegs]
             for p_start, p_end in pairs:
-                s_cell = nearest_free_cell(p_start, blocked)
-                t_cell = nearest_free_cell(p_end, blocked)
+                s_cell = nearest_free_cell(p_start, blocked, tw, clr, committed_segs)
+                t_cell = nearest_free_cell(p_end, blocked, tw, clr, committed_segs)
                 target_layers = list(range(nl)) if p_end.layer == 0 else [t_cell[0]]
-                # Also allow connecting to any already-routed cell of the same net (avoids isolated islands!)
-                goals = {(tl, t_cell[1], t_cell[2]) for tl in target_layers} | used_cells
-                # Remove exact start from extra goals only if start != t_cell
-                if s_cell in used_cells and len(goals) > 1:
-                    goals.discard(s_cell)
+                # Route strictly to t_cell; start multi-source from {s_cell} plus already-connected tree cells
+                # so every MST edge connects the new pad into the tree without premature self-termination!
+                goals = {(tl, t_cell[1], t_cell[2]) for tl in target_layers}
+                sources = {s_cell} | (used_cells - goals)
+                if s_cell in goals:
+                    continue
 
                 pq: list[tuple[float, float, int, int, int]] = []
-                g_score: dict[tuple[int, int, int], float] = {s_cell: 0.0}
+                g_score: dict[tuple[int, int, int], float] = {}
                 came_from: dict[tuple[int, int, int], tuple[int, int, int]] = {}
-                h0 = abs(s_cell[1] - t_cell[1]) + abs(s_cell[2] - t_cell[2])
-                heapq.heappush(pq, (h0, 0.0, s_cell[0], s_cell[1], s_cell[2]))
+                for sc in sources:
+                    g_score[sc] = 0.0
+                    h0 = abs(sc[1] - t_cell[1]) + abs(sc[2] - t_cell[2])
+                    heapq.heappush(pq, (h0, 0.0, sc[0], sc[1], sc[2]))
                 found: tuple[int, int, int] | None = None
 
                 while pq:
@@ -452,9 +622,9 @@ def route_board(
                     node = came_from.get(node)
                 path.reverse()
 
-                # Stub from exact pad center to start grid cell, then grid segments, then exact end pad center
+                # Stub from exact pad center ONLY when the path began at s_cell (not an existing tree cell)
                 sl, sx, sy = path[0]
-                if math.hypot(p_start.cx - sx * grid_mm, p_start.cy - sy * grid_mm) > 1e-4:
+                if path[0] == s_cell and math.hypot(p_start.cx - sx * grid_mm, p_start.cy - sy * grid_mm) > 1e-4:
                     segs_n.append(Segment(net, _idx_to_layer(sl, nl), p_start.cx, p_start.cy, sx * grid_mm, sy * grid_mm, tw))
                 for a, b in zip(path, path[1:]):
                     if a[0] != b[0]:
@@ -472,28 +642,29 @@ def route_board(
                             )
                         )
                 fl, fx, fy = path[-1]
-                if found in {(tl, t_cell[1], t_cell[2]) for tl in target_layers}:
-                    if math.hypot(p_end.cx - fx * grid_mm, p_end.cy - fy * grid_mm) > 1e-4:
-                        segs_n.append(Segment(net, _idx_to_layer(fl, nl), fx * grid_mm, fy * grid_mm, p_end.cx, p_end.cy, tw))
+                if math.hypot(p_end.cx - fx * grid_mm, p_end.cy - fy * grid_mm) > 1e-4:
+                    segs_n.append(Segment(net, _idx_to_layer(fl, nl), fx * grid_mm, fy * grid_mm, p_end.cx, p_end.cy, tw))
 
-                # Inflate used cells minimally for clearance occupancy accounting
                 for cell in path:
                     used_cells.add(cell)
                     occ.setdefault(cell, []).append(net)
 
             if ok_net:
-                # Deduplicate vias at same (x, y)
                 uniq_vias = list({(round(v.x, 4), round(v.y, 4)): v for v in vias_n}.values())
                 net_routes[net] = (_merge_collinear(segs_n), uniq_vias, list(used_cells))
             else:
                 unrouted.append(net)
 
-        # Recheck conflict count at end of iteration
-        occ_chk: dict[tuple[int, int, int], set[str]] = {}
-        for n, (_, _, cells) in net_routes.items():
-            for c in cells:
-                occ_chk.setdefault(c, set()).add(n)
-        conflicts = sum(1 for owners in occ_chk.values() if len(owners) > 1)
+        # Rotate net order on next iteration if any net couldn't route cleanly with hard sequential blocking
+        if unrouted:
+            nets_to_route = list(unrouted) + [n for n in nets_to_route if n not in unrouted]
+            # Rip up everything on deadlock so a different priority order succeeds cleanly
+            if it % 2 == 0:
+                net_routes.clear()
+                unrouted = list(nets_to_route)
+
+        exact_bad = _find_exact_conflicts(net_routes, rules)
+        conflicts = len(exact_bad)
         if conflicts == 0 and not unrouted:
             break
 

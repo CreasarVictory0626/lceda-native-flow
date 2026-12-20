@@ -10,8 +10,9 @@ from .session import LcedaSession
 
 
 def build_native_schematic(session: LcedaSession, spec: dict[str, Any]) -> dict[str, Any]:
-    """Create a fresh .eprj3 project (board + schematic + pcb), place verified LCSC symbols,
-    auto-snap pins to 10-unit grid, wire orthogonally with zero warnings, and run strict sch_Drc.
+    """Build native schematic inside an already-opened bootstrapped .eprj3 project,
+    place verified LCSC symbols, auto-snap pins to 10-unit grid, wire orthogonally
+    with zero warnings, and run strict sch_Drc.
     """
     payload = {
         "projectName": spec["project_name"],
@@ -28,73 +29,29 @@ const POWER_NETS = new Set(SPEC.powerPorts || []);
 const GND_NETS = new Set(SPEC.groundPorts || []);
 const GRID = SPEC.defaultGrid || 10;
 
-// 1. Create fresh native .eprj3 project (friendlyName unique enough to avoid collision)
-const projName = SPEC.projectName;
-let projectUuid = null;
-try {
-  // Check if project already exists and create cleanly with unique friendly suffix only if needed
-  const allUuids = await eda.dmt_Project.getAllProjectsUuid();
-  for (const u of (allUuids || [])) {
-    const info = await eda.dmt_Project.getProjectInfo(u);
-    if (info && (info.name === projName || info.friendlyName === projName)) {
-      projectUuid = u;
-      break;
-    }
-  }
-} catch (e) {}
-
-if (!projectUuid) {
-  projectUuid = await eda.dmt_Project.createProject(
-    projName,
-    projName,
-    undefined,
-    undefined,
-    SPEC.description,
-    undefined,
-    eda.EDMT_ProjectFileFormat ? eda.EDMT_ProjectFileFormat.EPRJ3 : 3
-  );
-}
-if (!projectUuid) {
-  throw new Error("createProject failed for " + projName);
-}
-
-await eda.dmt_Project.openProject(projectUuid);
+// 1. Wait for the bootstrapped .eprj3 project documents to finish loading (HALF_OFFLINE mode!)
 if (eda.dmt_Project.waitForReady) {
-  await eda.dmt_Project.waitForReady(15000);
+  try { await eda.dmt_Project.waitForReady(15000); } catch (e) {}
 }
-await new Promise(r => setTimeout(r, 800));
-
-// 2. Ensure exactly one Board / Schematic / SchematicPage / PCB (remove ghost Board2/Schematic2/PCB2!)
-let boards = (await eda.dmt_Board.getAllBoardsInfo()) || [];
-let schs = (await eda.dmt_Schematic.getAllSchematicsInfo()) || [];
-let pcbs = (await eda.dmt_Pcb.getAllPcbsInfo()) || [];
-
-if (!schs.length) {
-  await eda.dmt_Schematic.createSchematic();
-  await new Promise(r => setTimeout(r, 300));
-  schs = (await eda.dmt_Schematic.getAllSchematicsInfo()) || [];
-}
-if (!pcbs.length) {
-  await eda.dmt_Pcb.createPcb();
-  await new Promise(r => setTimeout(r, 300));
-  pcbs = (await eda.dmt_Pcb.getAllPcbsInfo()) || [];
-}
-if (!boards.length) {
-  await eda.dmt_Board.createBoard(schs[0].uuid, pcbs[0].uuid);
-  await new Promise(r => setTimeout(r, 300));
+let boards = [];
+let schs = [];
+let pages = [];
+let pcbs = [];
+for (let i = 0; i < 40; i++) {
   boards = (await eda.dmt_Board.getAllBoardsInfo()) || [];
+  schs = (await eda.dmt_Schematic.getAllSchematicsInfo()) || [];
+  pages = (await eda.dmt_Schematic.getAllSchematicPagesInfo()) || [];
+  pcbs = (await eda.dmt_Pcb.getAllPcbsInfo()) || [];
+  if (pages.length && pcbs.length) break;
+  await new Promise(r => setTimeout(r, 500));
+}
+if (!pages.length || !pcbs.length) {
+  throw new Error("打开的 .eprj3 工程未加载出原理图或 PCB 文档");
 }
 
-// Clean extra ghost boards if created by interrupted runs
+// Clean extra ghost boards if any
 for (const b of boards.slice(1)) {
   try { await eda.dmt_Board.deleteBoard(b.name || b.uuid); } catch (e) {}
-}
-
-let pages = (await eda.dmt_Schematic.getAllSchematicPagesInfo()) || [];
-if (!pages.length) {
-  await eda.dmt_Schematic.createSchematicPage(schs[0].uuid);
-  await new Promise(r => setTimeout(r, 300));
-  pages = (await eda.dmt_Schematic.getAllSchematicPagesInfo()) || [];
 }
 
 const schPageUuid = pages[0].uuid;
@@ -102,7 +59,7 @@ const tabId = await eda.dmt_EditorControl.openDocument(schPageUuid);
 if (eda.dmt_EditorControl.waitForDocumentReady && tabId) {
   await eda.dmt_EditorControl.waitForDocumentReady(tabId, 15000);
 }
-await new Promise(r => setTimeout(r, 600));
+await new Promise(r => setTimeout(r, 700));
 
 // Clear existing schematic primitives for deterministic rebuild
 for (const cls of [eda.sch_PrimitiveWire, eda.sch_PrimitiveComponent]) {
@@ -292,9 +249,8 @@ const drcBool = await eda.sch_Drc.check(true, false, false);
 const projInfo = await eda.dmt_Project.getCurrentProjectInfo();
 
 return {
-  projectUuid,
   projectPath: projInfo ? (projInfo.path || "") : "",
-  projectName: projInfo ? (projInfo.name || projName) : projName,
+  projectName: projInfo ? (projInfo.name || SPEC.projectName) : SPEC.projectName,
   schPageUuid,
   pcbUuid: pcbs[0].uuid,
   placedCount,

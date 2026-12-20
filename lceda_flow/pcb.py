@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -14,10 +15,28 @@ from .session import LcedaSession
 MM2MIL = 39.37007874
 
 
-def _rounded_rect_poly_mil(w_mm: float, h_mm: float, r_mm: float) -> list[Any]:
+def _rounded_rect_poly_mil(w_mm: float, h_mm: float, r_mm: float, arc_steps: int = 6) -> list[Any]:
+    """Closed polyline polygon [x0, y0, 'L', x1, y1, ...] accepted by PCB_PrimitivePolyline."""
     r = max(0.0, min(r_mm, w_mm * 0.4, h_mm * 0.4))
-    w, h, rm = w_mm * MM2MIL, h_mm * MM2MIL, r * MM2MIL
-    return ["R", 0, h, w, h, 0, rm]
+    pts: list[tuple[float, float]] = []
+    if r <= 1e-4:
+        pts = [(0.0, 0.0), (w_mm, 0.0), (w_mm, h_mm), (0.0, h_mm), (0.0, 0.0)]
+    else:
+        corners = [
+            (w_mm - r, r, -math.pi / 2, 0.0),
+            (w_mm - r, h_mm - r, 0.0, math.pi / 2),
+            (r, h_mm - r, math.pi / 2, math.pi),
+            (r, r, math.pi, 1.5 * math.pi),
+        ]
+        for cx, cy, a0, a1 in corners:
+            for k in range(arc_steps + 1):
+                ang = a0 + (a1 - a0) * (k / arc_steps)
+                pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+        pts.append(pts[0])
+    poly: list[Any] = [round(pts[0][0] * MM2MIL, 3), round(pts[0][1] * MM2MIL, 3), "L"]
+    for px, py in pts[1:]:
+        poly.extend([round(px * MM2MIL, 3), round(py * MM2MIL, 3)])
+    return poly
 
 
 def _polygon_outline_mil(points_mm: list[list[float]]) -> list[Any]:
@@ -68,7 +87,13 @@ def sync_place_and_extract_pads(session: LcedaSession, spec: dict[str, Any]) -> 
             {
                 "name": kz.get("name", "keepout"),
                 "layers": kz.get("layers", [1, 2]),
-                "poly": ["R", round(x0 * MM2MIL, 3), round(y1 * MM2MIL, 3), round((x1 - x0) * MM2MIL, 3), round((y1 - y0) * MM2MIL, 3), 0, 0],
+                "poly": [
+                    round(x0 * MM2MIL, 3), round(y0 * MM2MIL, 3), "L",
+                    round(x1 * MM2MIL, 3), round(y0 * MM2MIL, 3),
+                    round(x1 * MM2MIL, 3), round(y1 * MM2MIL, 3),
+                    round(x0 * MM2MIL, 3), round(y1 * MM2MIL, 3),
+                    round(x0 * MM2MIL, 3), round(y0 * MM2MIL, 3),
+                ],
                 "ruleTypes": rule_types or [2],
             }
         )
@@ -171,8 +196,13 @@ for (const c of comps) {
     try {
       const shape = p.getState_Pad ? p.getState_Pad() : null;
       if (Array.isArray(shape) && shape.length >= 3) {
-        pw = Math.max(0.3, Number(shape[1]) / A.mm2mil);
-        ph = Math.max(0.3, Number(shape[2]) / A.mm2mil);
+        const rw = Math.max(0.25, Number(shape[1]) / A.mm2mil);
+        const rh = Math.max(0.25, Number(shape[2]) / A.mm2mil);
+        const pRot = ((p.getState_Rotation ? p.getState_Rotation() : 0) || 0) * Math.PI / 180;
+        const cA = Math.abs(Math.cos(pRot));
+        const sA = Math.abs(Math.sin(pRot));
+        pw = rw * cA + rh * sA;
+        ph = rw * sA + rh * cA;
       }
     } catch (e) {}
     pads.push({ ref, num, net, layer: normLayer, cx: px, cy: py, w: pw, h: ph });
@@ -206,12 +236,19 @@ def apply_routes_pours_and_silk(
     pours_js = []
     for pr in board.get("copper_pours") or []:
         m = float(pr.get("margin_mm", 0.35))
+        x0, y0, x1, y1 = m * MM2MIL, m * MM2MIL, (bw - m) * MM2MIL, (bh - m) * MM2MIL
         pours_js.append(
             {
                 "net": pr["net"],
                 "layer": int(pr.get("layer", 2)),
                 "name": pr.get("name", f"{pr['net']}_POUR"),
-                "poly": ["R", round(m * MM2MIL, 3), round((bh - m) * MM2MIL, 3), round((bw - 2 * m) * MM2MIL, 3), round((bh - 2 * m) * MM2MIL, 3), 0, 0],
+                "poly": [
+                    round(x0, 3), round(y0, 3), "L",
+                    round(x1, 3), round(y0, 3),
+                    round(x1, 3), round(y1, 3),
+                    round(x0, 3), round(y1, 3),
+                    round(x0, 3), round(y0, 3),
+                ],
             }
         )
     silks_js = [
@@ -268,6 +305,23 @@ for (const s of A.silks) {
   await eda.pcb_PrimitiveString.create(s.layer, s.x, s.y, s.text, "default", s.size, s.lw, 5, s.rot, false, 0, s.mirror, false);
 }
 
+await eda.pcb_Document.save();
+await new Promise(r => setTimeout(r, 800));
+// Reopen PCB tab once so connectivity & copper pours rebuild cleanly before DRC check
+try {
+  const tabs0 = (await eda.dmt_EditorControl.getTabsBySplitScreenId()) || [];
+  const pcbTab = tabs0.find(t => t.documentType === 3);
+  if (pcbTab) {
+    await eda.dmt_EditorControl.closeDocument(pcbTab.tabId);
+    await new Promise(r => setTimeout(r, 600));
+    await eda.dmt_EditorControl.openDocument(pcbs[0].uuid);
+    await new Promise(r => setTimeout(r, 1200));
+    const pours2 = (await eda.pcb_PrimitivePour.getAll()) || [];
+    for (const p of pours2) {
+      if (p.rebuildCopperRegion) await p.rebuildCopperRegion();
+    }
+  }
+} catch (e) {}
 await eda.pcb_Document.save();
 await new Promise(r => setTimeout(r, 900));
 
@@ -360,8 +414,17 @@ def cold_start_verify(eprj3_path: str | Path, binary: str | None = None) -> dict
     try:
         sess.open_headless(project_path=eprj3_path)
         js = r"""
-const schPages = (await eda.dmt_Schematic.getAllSchematicPagesInfo()) || [];
-const pcbs = (await eda.dmt_Pcb.getAllPcbsInfo()) || [];
+if (eda.dmt_Project.waitForReady) {
+  try { await eda.dmt_Project.waitForReady(15000); } catch (e) {}
+}
+let schPages = [];
+let pcbs = [];
+for (let i = 0; i < 40; i++) {
+  schPages = (await eda.dmt_Schematic.getAllSchematicPagesInfo()) || [];
+  pcbs = (await eda.dmt_Pcb.getAllPcbsInfo()) || [];
+  if (schPages.length && pcbs.length) break;
+  await new Promise(r => setTimeout(r, 500));
+}
 if (!schPages.length || !pcbs.length) {
   throw new Error("冷启动重开后缺少原理图或 PCB 文档");
 }
