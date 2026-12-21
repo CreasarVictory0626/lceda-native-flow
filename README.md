@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>面向嘉立创EDA「AI驱动硬件开发—工具生态热身赛」（AI Agent 赛道）</b><br />
+  <b>面向嘉立创EDA「AI驱动硬件开发—工具生态热身赛」（AI Agent 赛道）· <code>#嘉立创EDA AI生态热身赛</code></b><br />
   <a href="docs/showcase.html"><b>交互式工作台（离线单文件）</b></a> ·
   <a href="docs/case4_eco_3d_guide.html"><b>Case4 Eco 3D 装配图解</b></a> ·
   <a href="docs/case4_eco_bom_split.html"><b>双栏库存 BOM 页</b></a> ·

@@ -41,4 +41,4 @@
 - 配套交付：中文 `README.md`、量化验收表 `ACCEPTANCE.md`、10 页答辩稿 `docs/PITCH_DECK.md`、5 宿主配置 `docs/MCP_SETUP.md`、终端演练脚本 `scripts/demo_tour.py`、GitHub Actions CI（`.github/workflows/ci.yml`）、离线交互工作台 `docs/showcase.html`、真机原理图+PCB 渲染图与数据驱动矢量剖析图、以及带 `#嘉立创EDA AI生态热身赛` 话题的 3:00 演示视频。
 
 ## 7. GitHub 公开仓库地址
-*(确认推送后填写：`https://github.com/CreasarVictory0626/lceda-native-flow`)*
+https://github.com/CreasarVictory0626/lceda-native-flow（Public，已含 14+ 条连续 Commit 与绿色 GitHub Actions CI）
