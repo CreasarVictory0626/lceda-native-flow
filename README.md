@@ -15,6 +15,8 @@
 <p align="center">
   <b>面向嘉立创EDA「AI驱动硬件开发—工具生态热身赛」（AI Agent 赛道）</b><br />
   <a href="docs/showcase.html"><b>交互式工作台（离线单文件）</b></a> ·
+  <a href="docs/case4_eco_3d_guide.html"><b>Case4 Eco 3D 装配图解</b></a> ·
+  <a href="docs/case4_eco_bom_split.html"><b>双栏库存 BOM 页</b></a> ·
   <a href="docs/PITCH_DECK.md"><b>10 页评委答辩稿</b></a> ·
   <a href="docs/MCP_SETUP.md"><b>MCP 接入指南</b></a> ·
   <a href="ACCEPTANCE.md"><b>量化验收表</b></a> ·
@@ -170,6 +172,7 @@ python3 -m lceda_flow.cli agent \
 | `lceda-flow patch <spec> --snapshot <snap> --reroute-nets <N1,N2> --out <dir>` | 冻结未受影响走线与过孔，仅局部重布指定网络 |
 | `lceda-flow audit <spec> --project-dir <dir>` | 独立执行 Gerber / `.DRL` 禁孔区 / BOM / DRC 四联检 |
 | `lceda-flow report --summary-json <SUMMARY.json> --out <report.html>` | 生成单文件 HTML 验收报告 |
+| `lceda-flow bom-split <spec> [--inventory <inv.json>] --out <bom.html>` | 生成 **已有库存复用（盒位 ¥0） vs 需采购（实时现货/MOQ）** 双栏 BOM 对照 HTML |
 | `lceda-flow agent --prompt "..." --out-spec <spec> [--build-out <dir>]` | 大模型生成并自修复 `board_spec.json`，可选一键真机构建 |
 | `lceda-flow-mcp` | 启动纯标准库 MCP `stdio` 服务（等效 `python3 -m lceda_flow.mcp_server`） |
 
@@ -190,6 +193,7 @@ lceda-native-flow/
 │   ├── agent_loop.py        # OpenAI 兼容大模型自修复闭环
 │   ├── mcp_server.py        # 纯 stdlib MCP stdio 服务器（6 个工具）
 │   ├── ui_report.py         # 单文件交互式验收报告生成器
+│   ├── bom_view.py          # 库存复用 vs 需采购双栏 BOM 对照 HTML 生成器
 │   ├── cli.py               # 统一命令行入口
 │   └── templates/           # 通用空白 2 层 PCB 初始化元数据（不含任何私有几何）
 ├── skills/lceda-native-flow/SKILL.md  # 跨宿主 AI Agent Skill

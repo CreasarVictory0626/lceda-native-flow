@@ -1012,6 +1012,7 @@
         <a href="#fpc-xray">FPC .DRL X-Ray</a>
         <a href="#architecture">Architecture</a>
         <a href="#gallery">Gallery</a>
+        <a href="#case4-eco">Case 4 Eco</a>
         <a href="#quickstart">CLI &amp; MCP</a>
         <a href="#references">References</a>
       </nav>
@@ -1425,6 +1426,83 @@ M30</pre>
       </div>
       <div class="panel-body">
         <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5B: Case 4 Eco — Inventory Reuse vs To-Buy BOM & Interactive 3D Off-Board Guide -->
+    <section class="panel" id="case4-eco">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">Real-World Showcase · 实战案例 4（降本手焊版）</div>
+          <h2>库存复用 vs 需采购双栏 BOM + 板外辅料 3D 装配工作台</h2>
+          <p><code>Case4_Tesla_Coil_Eco</code>（<code>48 × 34 mm</code>，冷启动 <code>sch=0 / pcb=0 / rat=0</code>）：自动盘点创客桌面元件盒复用 <strong>9 种 / 15 颗（¥0）</strong>，压缩至<strong>仅外购 2 颗插件</strong>，并同步产出离线零 CDN 的双栏 BOM 页与交互式 3D 装配图解。</p>
+        </div>
+        <div class="nav-actions">
+          <a class="theme-btn" style="background:var(--emerald);color:#fff;border-color:var(--emerald);text-decoration:none;" href="case4_eco_3d_guide.html">打开 3D 装配图解 ↗</a>
+          <a class="theme-btn" style="text-decoration:none;" href="case4_eco_bom_split.html">双栏 BOM 清单 ↗</a>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="side-by-side" style="gap:16px;align-items:stretch;">
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface-2);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="color:var(--amber-dark);">需独立采购 BOM（2 种插件 · 实时有货）</strong>
+              <span class="mono" style="font-size:11.5px;color:var(--muted);">2026-12-21 核验</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--muted);">
+                  <th style="padding:5px 4px;">位号 / 型号</th><th style="padding:5px 4px;">立创编号</th><th style="padding:5px 4px;">实时现货</th><th style="padding:5px 4px;">MOQ / 参考</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid var(--border-soft);">
+                  <td style="padding:6px 4px;"><code>Q1</code> IRF540NPBF</td>
+                  <td style="padding:6px 4px;"><code>C2566</code></td>
+                  <td style="padding:6px 4px;color:var(--emerald);font-weight:700;">99,830</td>
+                  <td style="padding:6px 4px;">MOQ 5 · $0.3528</td>
+                </tr>
+                <tr>
+                  <td style="padding:6px 4px;"><code>D4</code> 1N4742A</td>
+                  <td style="padding:6px 4px;"><code>C140853</code></td>
+                  <td style="padding:6px 4px;color:var(--emerald);font-weight:700;">31,990</td>
+                  <td style="padding:6px 4px;">MOQ 5 · $0.0811</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:var(--emerald-dark);">已有库存复用 BOM（盒内直取 · ¥0）</strong>
+              <span class="mono" style="font-size:11.5px;color:var(--emerald);">9 种 / 15 颗</span>
+            </div>
+            <div style="font-size:11.8px;color:var(--text-2);line-height:1.7;">
+              <code>C1–C4</code> 22uF/25V (<strong>盒 4-4</strong>, 现货 3,250) ·
+              <code>C5–C6</code> 220nF/250V (<strong>盒 4-6</strong>, 26,700) ·
+              <code>C7</code> 100nF/250V (<strong>盒 4-10</strong>, 9,280) ·
+              <code>D1–D3</code> B5819WS (<strong>盒 5-2</strong>, 332,240) ·
+              <code>R1</code> 36kΩ (<strong>盒 2-7</strong>, 143,800) ·
+              <code>R2</code> 10kΩ (<strong>盒 3-6</strong>, 11.83M) ·
+              <code>R3</code> 100Ω (<strong>盒 1-1</strong>, 3.50M) ·
+              <code>R4</code> 4.7kΩ (<strong>盒 3-9</strong>, 6.14M) ·
+              <code>LED1</code> 蓝灯 (<strong>盒 4-1</strong>, 264,200) ·
+              免买焊孔：<code>PAD1–3</code>（直焊导线，<code>bom:false</code>）。
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px;">
+            <strong>板外辅料 3D 装配预览与一键直达</strong>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <img src="images/case4_tesla_coil_eco_pcb.png" alt="Case 4 Eco Native PCB" style="border-radius:6px;border:1px solid var(--border);background:#04070e;" data-zoom-src="images/case4_tesla_coil_eco_pcb.png" data-zoom-title="Case 4 Eco · 48×34mm 原生 PCB">
+              <img src="images/case4_tesla_coil_eco_sch.png" alt="Case 4 Eco Native Schematic" style="border-radius:6px;border:1px solid var(--border);background:#ffffff;" data-zoom-src="images/case4_tesla_coil_eco_sch.png" data-zoom-title="Case 4 Eco · 原生原理图">
+            </div>
+            <p style="margin:0;font-size:12px;color:var(--text-2);">
+              附 6 件板外辅料（PD 12V 诱骗头、Ø0.20mm 次级线、Ø0.8–1.0mm 初级线、Ø50×100mm PVC 骨架、TO-220 铝散热片与乒乓球包锡箔顶球）真实 mm 比例交互式 3D 模型，支持爆炸拆解、通电演示、焊孔核对与安全警示。
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;">
+              <a class="theme-btn" style="background:var(--navy);color:#fff;border-color:var(--navy);text-decoration:none;" href="case4_eco_3d_guide.html">进入 3D 装配演示</a>
+              <a class="theme-btn" style="text-decoration:none;" href="case4_eco_bom_split.html">打开双栏 BOM 页</a>
+              <a class="theme-btn" style="text-decoration:none;" href="CASE4_TESLA_COIL_GUIDE.md">调试手册 MD</a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

@@ -36,12 +36,21 @@ def fetch_lcsc_detail(cid: str, timeout_s: float = 12.0) -> dict[str, Any]:
         if val:
             param_texts.append(f"{name}={val}" if name else str(val))
 
+    prices = res.get("productPriceList") or []
+    unit_price_usd: float | None = None
+    if prices and isinstance(prices[0], dict) and prices[0].get("productPrice") is not None:
+        try:
+            unit_price_usd = float(prices[0]["productPrice"])
+        except (TypeError, ValueError):
+            unit_price_usd = None
+
     return {
         "lcsc": cid,
         "model": res.get("productModel") or "",
         "package": res.get("encapStandard") or "",
         "stock": int(res.get("stockNumber") or 0),
         "moq": int(res.get("minBuyNumber") or 1),
+        "unit_price_usd": unit_price_usd,
         "brand": res.get("brandNameEn") or "",
         "smt_type": res.get("productType") or "",
         "texts": param_texts,

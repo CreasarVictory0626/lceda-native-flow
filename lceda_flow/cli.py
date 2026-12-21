@@ -12,6 +12,7 @@ from typing import Any
 
 from .agent_loop import run_agent_loop
 from .audit import run_four_way_audit, save_audit_markdown
+from .bom_view import generate_bom_split_report
 from .lcsc_gate import run_stock_and_param_gate
 from .pcb import (
     apply_routes_pours_and_silk,
@@ -73,6 +74,14 @@ def _print_summary(kind: str, data: dict[str, Any]) -> None:
         print(
             f"[{ok_lbl}] report written -> {data.get('out')} "
             f"({data.get('bytes', 0):,} bytes, {data.get('passed', 0)}/{data.get('cases', 0)} passed)"
+        )
+    elif kind == "bom-split":
+        t = data.get("totals") or {}
+        print(
+            f"[{ok_lbl}] bom-split -> {data.get('out')} | mode={data.get('source_mode')} | "
+            f"buy={t.get('buy_lines', 0)}种/{t.get('buy_qty', 0)}颗 (≈¥{t.get('buy_board_cny', 0):.2f}/板) | "
+            f"owned={t.get('owned_lines', 0)}种/{t.get('owned_qty', 0)}颗 | "
+            f"in_stock={t.get('in_stock', 0)}/{t.get('lcsc_checked', 0)}"
         )
     else:
         _print_json(data)
@@ -279,6 +288,25 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0 if res["ok"] else 1
 
 
+def cmd_bom_split(args: argparse.Namespace) -> int:
+    spec = load_spec(args.spec)
+    offboard = [x for x in (args.offboard or []) if x.strip()]
+    res = generate_bom_split_report(
+        spec,
+        args.out,
+        inventory_path=args.inventory,
+        cache_path=args.cache,
+        offline=args.offline,
+        title=args.title,
+        guide_3d_href=args.guide_3d,
+        pcb_img_href=args.pcb_img,
+        offboard_notes=offboard or None,
+    )
+    out_obj = {k: v for k, v in res.items() if k != "split"}
+    _print_summary("bom-split", out_obj) if args.summary else _print_json(out_obj)
+    return 0 if res["ok"] else 1
+
+
 def cmd_agent(args: argparse.Namespace) -> int:
     seed = load_spec(args.seed_spec) if args.seed_spec else None
     res = run_agent_loop(
@@ -364,6 +392,19 @@ def build_parser() -> argparse.ArgumentParser:
     s_rep.add_argument("--title", default="lceda-native-flow Acceptance Report")
     s_rep.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
     s_rep.set_defaults(func=cmd_report)
+
+    s_bom = sub.add_parser("bom-split", help="生成库存复用 vs 需采购双栏 BOM 对照 HTML（零外链依赖）")
+    s_bom.add_argument("spec")
+    s_bom.add_argument("--inventory", default=None, help="本地元件盒 inventory.json（支持列表或字典格式）")
+    s_bom.add_argument("--cache", default=None, help="立创库存快照缓存 JSON")
+    s_bom.add_argument("--offline", action="store_true", help="仅用快照缓存，不联网查询")
+    s_bom.add_argument("--out", required=True, help="输出 HTML 路径，如 docs/case4_eco_bom_split.html")
+    s_bom.add_argument("--title", default=None)
+    s_bom.add_argument("--guide-3d", default=None, help="可选：板外辅料 3D 图解网页相对链接")
+    s_bom.add_argument("--pcb-img", default=None, help="可选：原生 PCB 渲染图相对链接")
+    s_bom.add_argument("--offboard", action="append", default=[], help="可选：板外辅料说明（可重复传入）")
+    s_bom.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
+    s_bom.set_defaults(func=cmd_bom_split)
 
     s_agt = sub.add_parser("agent", help="大模型闭环：自然语言 -> board_spec.json -> 门禁自修复 -> 可选一键构建")
     s_agt.add_argument("--prompt", required=True)

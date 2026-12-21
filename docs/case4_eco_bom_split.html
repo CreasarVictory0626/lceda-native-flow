@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Case4_Tesla_Coil_Eco · 库存复用 vs 需采购 BOM 对照清单</title>
+<style>
+:root {
+  --bg: #080d1a; --panel: #101827; --panel-2: #131f35; --ink: #e2e8f0;
+  --muted: #94a3b8; --border: rgba(148,163,184,0.18); --emerald: #10b981;
+  --amber: #f59e0b; --red: #ef4444; --blue: #38bdf8;
+}
+html[data-theme="light"] {
+  --bg: #f4f6fa; --panel: #ffffff; --panel-2: #f8fafc; --ink: #0f172a;
+  --muted: #475569; --border: #cbd5e1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 20px 56px; background: var(--bg); color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif; line-height: 1.55;
+}
+.wrap { max-width: 1280px; margin: 0 auto; }
+header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+}
+.eyebrow {
+  display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--emerald);
+  background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35);
+  padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+}
+h1 { margin: 0 0 4px; font-size: clamp(21px, 2.5vw, 28px); }
+.sub { margin: 0; color: var(--muted); font-size: 13.5px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nav-cta, button.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--border);
+}
+.nav-cta.primary, button.btn.primary { background: var(--emerald); color: #052e16; border-color: var(--emerald); }
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px;
+}
+.kpi {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px;
+}
+.kpi .lbl { font-size: 11.5px; color: var(--muted); }
+.kpi .val { font-size: 22px; font-weight: 700; margin-top: 2px; }
+.kpi .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.ok-text { color: var(--emerald); } .amber-text { color: var(--amber); } .red-text { color: var(--red); }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px;
+}
+input.search {
+  min-width: 260px; flex: 1; max-width: 420px; padding: 7px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--ink); font-size: 13px;
+}
+section.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; margin-bottom: 16px; overflow-x: auto;
+}
+section.card.buy-card { border-color: rgba(245,158,11,0.45); }
+section.card.own-card { border-color: rgba(16,185,129,0.40); }
+section.card h2 {
+  margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { font-size: 11.5px; color: var(--muted); background: var(--panel-2); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+.num { text-align: right; } .mono { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; }
+code.cid { background: rgba(56,189,248,0.12); color: var(--blue); padding: 2px 6px; border-radius: 5px; font-family: Consolas, monospace; }
+.m-name { font-weight: 600; }
+.role-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.stk { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.stk-ok { background: rgba(16,185,129,0.16); color: #34d399; }
+.stk-low { background: rgba(245,158,11,0.18); color: #fbbf24; }
+.stk-oos { background: rgba(239,68,68,0.18); color: #f87171; }
+.stk-unk { background: rgba(148,163,184,0.16); color: var(--muted); }
+.box-pill { display: inline-block; background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.35); padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }
+.muted { color: var(--muted); font-size: 11.5px; }
+.empty { text-align: center; padding: 18px; }
+.off-list { margin: 0; padding-left: 20px; font-size: 13px; }
+.off-list li { margin-bottom: 5px; }
+.note {
+  font-size: 12px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px; margin-top: 10px;
+}
+footer { text-align: center; color: var(--muted); font-size: 11.5px; margin-top: 18px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">lceda-native-flow · 双栏 BOM 盘点与实时现货核验</div>
+      <h1>Case4_Tesla_Coil_Eco · 库存复用 vs 需采购 BOM 对照清单</h1>
+      <p class="sub">工程 <code>Case4_Tesla_Coil_Eco</code>（48.0 × 34.0 mm）· 实时接口核验 (wmsc.lcsc.com) · 生成于 2026-12-21 04:53 UTC</p>
+    </div>
+    <div class="cta-row">
+      <div class="cta-row"><a class="nav-cta primary" href="case4_eco_3d_guide.html">打开交互式 3D 装配图解 ↗</a><a class="nav-cta" href="images/case4_tesla_coil_eco_pcb.png">查看原生 PCB 图 ↗</a></div>
+      <button class="btn" id="btnTheme" type="button">深/浅色</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><div class="lbl">需独立采购（种 / 颗）</div><div class="val amber-text">2 种 / 2 颗</div><div class="hint">单板 ≈¥3.12 · MOQ 全买 ≈¥15.62</div></div>
+    <div class="kpi"><div class="lbl">已有库存复用（¥0）</div><div class="val ok-text">9 种 / 15 颗</div><div class="hint">命中本地元件盒直接取用</div></div>
+    <div class="kpi"><div class="lbl">立创实时有货率</div><div class="val ok-text">11 / 11</div><div class="hint">缺货 0 种</div></div>
+    <div class="kpi"><div class="lbl">免买焊孔 / 测试点</div><div class="val">1 组 / 3 处</div><div class="hint">标记 <code>bom:false</code> 不入采购单</div></div>
+  </section>
+
+  <div class="toolbar">
+    <input class="search" id="searchBox" type="search" placeholder="筛选位号、C编号、型号或盒位（如 C2566 / 4-4）..."/>
+    <div class="cta-row">
+      <button class="btn primary" id="btnCopyBuy" type="button">复制需采购清单</button>
+    </div>
+  </div>
+
+  <section class="card buy-card">
+    <h2><span>一、需独立采购 BOM（立创商城 / 淘宝散买）</span><span class="amber-text mono">合计 2 种</span></h2>
+    <table>
+      <thead><tr><th>位号</th><th>立创编号</th><th>型号 / 作用</th><th>封装</th><th>立创现货</th><th class="num">单板用量</th><th class="num">MOQ</th><th>参考价（国际站×7.2）</th></tr></thead>
+      <tbody><tr data-search='d4 c140853 1n4742a do-41  [必买 #2] 栅极过压稳压管 1n4742a (12v 1w do-41 插件超好焊)'><td class='mono'><b>D4</b></td><td><code class='cid'>C140853</code></td><td><div class='m-name'>1N4742A</div><div class='role-sub'>[必买 #2] 栅极过压稳压管 1N4742A (12V 1W DO-41 插件超好焊)</div></td><td class='mono'>DO-41</td><td><span class="stk stk-ok">现货 31,990</span></td><td class='num mono'>1</td><td class='num mono'>5</td><td><div class='mono'>$0.0811 / 颗</div><div class='muted'>单板 ≈¥0.58 · MOQ(5) ≈¥2.92</div></td></tr><tr data-search='q1 c2566 irf540npbf to-220ab  [必买 #1] 主谐振开关管 irf540npbf (100v 33a to-220ab)'><td class='mono'><b>Q1</b></td><td><code class='cid'>C2566</code></td><td><div class='m-name'>IRF540NPBF</div><div class='role-sub'>[必买 #1] 主谐振开关管 IRF540NPBF (100V 33A TO-220AB)</div></td><td class='mono'>TO-220AB</td><td><span class="stk stk-ok">现货 99,830</span></td><td class='num mono'>1</td><td class='num mono'>5</td><td><div class='mono'>$0.3528 / 颗</div><div class='muted'>单板 ≈¥2.54 · MOQ(5) ≈¥12.70</div></td></tr></tbody>
+    </table>
+    <div class="note">提示：<code>wmsc.lcsc.com</code> 为立创国际站公开详情接口，国内 <code>szlcsc.com</code> 现货与最小起订量（MOQ）偶有微差，下单前请以结算页为准；少量实验推荐先看是否可在淘宝散买或用同规格现货平替。</div>
+  </section>
+
+  <section class="card own-card">
+    <h2><span>二、已有库存复用 BOM（直接从桌面元件盒拿，¥0）</span><span class="ok-text mono">合计 9 种 / 15 颗</span></h2>
+    <table>
+      <thead><tr><th>位号</th><th>立创编号</th><th>型号 / 作用</th><th>封装</th><th>立创参考库存</th><th class="num">单板用量</th><th>元件盒位置</th><th>采购成本</th></tr></thead>
+      <tbody><tr data-search='r3 c25076 0402wgf1000tce 0402 1-1 [盒 1-1] 栅极阻尼限流 100ω 0402'><td class='mono'><b>R3</b></td><td><code class='cid'>C25076</code></td><td><div class='m-name'>0402WGF1000TCE</div><div class='role-sub'>[盒 1-1] 栅极阻尼限流 100Ω 0402</div></td><td class='mono'>0402</td><td><span class="stk stk-ok">现货 3,501,800</span></td><td class='num mono'>1</td><td><span class='box-pill'>盒 1-1</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr><tr data-search='r1 c43676 0402wgf3602tce 0402 2-7 [盒 2-7] 自激起振上偏置 36kω 0402'><td class='mono'><b>R1</b></td><td><code class='cid'>C43676</code></td><td><div class='m-name'>0402WGF3602TCE</div><div class='role-sub'>[盒 2-7] 自激起振上偏置 36kΩ 0402</div></td><td class='mono'>0402</td><td><span class="stk stk-ok">现货 143,800</span></td><td class='num mono'>1</td><td><span class='box-pill'>盒 2-7</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr><tr data-search='r2 c25744 0402wgf1002tce 0402 3-6 [盒 3-6] 栅极偏置下拉 10kω 0402'><td class='mono'><b>R2</b></td><td><code class='cid'>C25744</code></td><td><div class='m-name'>0402WGF1002TCE</div><div class='role-sub'>[盒 3-6] 栅极偏置下拉 10kΩ 0402</div></td><td class='mono'>0402</td><td><span class="stk stk-ok">现货 11,834,700</span></td><td class='num mono'>1</td><td><span class='box-pill'>盒 3-6</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr><tr data-search='r4 c25900 0402wgf4701tce 0402 3-9 [盒 3-9] 电源指示限流 4.7kω 0402'><td class='mono'><b>R4</b></td><td><code class='cid'>C25900</code></td><td><div class='m-name'>0402WGF4701TCE</div><div class='role-sub'>[盒 3-9] 电源指示限流 4.7kΩ 0402</div></td><td class='mono'>0402</td><td><span class="stk stk-ok">现货 6,140,300</span></td><td class='num mono'>1</td><td><span class='box-pill'>盒 3-9</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr><tr data-search='led1 c22355736 xl-1005ubc 0402 4-1 [盒 4-1] 蓝色电源灯 xl-1005ubc (1=k,2=a)'><td class='mono'><b>LED1</b></td><td><code class='cid'>C22355736</code></td><td><div class='m-name'>XL-1005UBC</div><div class='role-sub'>[盒 4-1] 蓝色电源灯 XL-1005UBC (1=K,2=A)</div></td><td class='mono'>0402</td><td><span class="stk stk-ok">现货 264,200</span></td><td class='num mono'>1</td><td><span class='box-pill'>盒 4-1</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr><tr data-search='c7 c710458 nm0805b104k251cedn 0805 4-10 [盒 4-10] 局部射频去耦 100nf/250v 0805'><td class='mono'><b>C7</b></td><td><code class='cid'>C710458</code></td><td><div class='m-name'>NM0805B104K251CEDN</div><div class='role-sub'>[盒 4-10] 局部射频去耦 100nF/250V 0805</div></td><td class='mono'>0805</td><td><span class="stk stk-ok">现货 9,280</span></td><td class='num mono'>1</td><td><span class='box-pill'>盒 4-10</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr><tr data-search='c1, c2, c3, c4 c602037 cl21a226maynnne 0805 4-4 [盒 4-4] 低 esr 陶瓷储能 #1 22uf/25v 0805'><td class='mono'><b>C1, C2, C3, C4</b></td><td><code class='cid'>C602037</code></td><td><div class='m-name'>CL21A226MAYNNNE</div><div class='role-sub'>[盒 4-4] 低 ESR 陶瓷储能 #1 22uF/25V 0805</div></td><td class='mono'>0805</td><td><span class="stk stk-ok">现货 3,250</span></td><td class='num mono'>4</td><td><span class='box-pill'>盒 4-4</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr><tr data-search='c5, c6 c1322383 1206b224k251nt 1206 4-6 [盒 4-6] 射频高频旁路 #1 220nf/250v 1206'><td class='mono'><b>C5, C6</b></td><td><code class='cid'>C1322383</code></td><td><div class='m-name'>1206B224K251NT</div><div class='role-sub'>[盒 4-6] 射频高频旁路 #1 220nF/250V 1206</div></td><td class='mono'>1206</td><td><span class="stk stk-ok">现货 26,700</span></td><td class='num mono'>2</td><td><span class='box-pill'>盒 4-6</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr><tr data-search='d1, d2, d3 c22624 b5819ws sod-323 5-2 [盒 5-2] 并联防反接肖特基 #1 b5819ws (40v 1a, 1=k,2=a)'><td class='mono'><b>D1, D2, D3</b></td><td><code class='cid'>C22624</code></td><td><div class='m-name'>B5819WS</div><div class='role-sub'>[盒 5-2] 并联防反接肖特基 #1 B5819WS (40V 1A, 1=K,2=A)</div></td><td class='mono'>SOD-323</td><td><span class="stk stk-ok">现货 332,240</span></td><td class='num mono'>3</td><td><span class='box-pill'>盒 5-2</span> <span class='muted'>存:∞</span></td><td class='ok-text mono'>¥0 复用</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card"><h2><span>免买焊孔 / 测试点（不入 BOM）</span><span class="muted mono">3 处</span></h2><table><thead><tr><th>位号</th><th>参考封装 C 编号</th><th>型号 / 作用</th><th>封装</th><th>参考库存</th><th class="num">数量</th><th colspan="2">说明</th></tr></thead><tbody><tr data-search='pad1, pad2, pad3 c8465 wj500v-5.08-2p through hole,p=5.08mm  [免买/直焊导线] 12v 输入焊孔 (1=+, 2=gnd, 兼容 5.08mm 端子)'><td class='mono'><b>PAD1, PAD2, PAD3</b></td><td><code class='cid'>C8465</code></td><td><div class='m-name'>WJ500V-5.08-2P</div><div class='role-sub'>[免买/直焊导线] 12V 输入焊孔 (1=+, 2=GND, 兼容 5.08mm 端子)</div></td><td class='mono'>Through Hole,P=5.08mm</td><td><span class="stk stk-ok">现货 276,090</span></td><td class='num mono'>3</td><td colspan='2' class='muted'><code>bom:false</code> 仅焊孔/测点，无需采购</td></tr></tbody></table></section>
+
+  <section class="card"><h2>三、板外辅料 / 机械与线束提示（现成有就不用买）</h2><ul class="off-list"><li>USB-C PD 12V 诱骗头/线 × 1（约 ¥3–8，红线接 PAD1 下孔 +12V，黑线接上孔 GND）</li><li>次级漆包线 Ø0.20mm 约 80m（约 ¥8–15，密绕 450–500 匝；底端刮漆上锡焊 PAD3 上孔）</li><li>初级线 Ø0.8–1.0mm 漆包线或 20AWG 硅胶线（约 ¥3–6，套在次级底部外侧留 3–5mm 间隙绕 4–5 匝，接 PAD2 两孔）</li><li>骨架：Ø50mm × 100mm 绝缘 PVC 管或干燥硬纸筒（约 ¥3–6 / 废纸筒 ¥0，禁含碳黑管）</li><li>散热片：小型 TO-220 铝散热片 + M3 螺丝（约 ¥1–2 / 废铝片 ¥0；注意 Q1 铁片 = DRAIN 带电，严禁碰手或碰地）</li><li>顶球：乒乓球包厨房锡箔纸（¥0；管顶加硬纸片/瓶盖托住，次级顶线紧贴铝箔）</li></ul></section>
+
+  <footer>由 <code>lceda_flow.bom_view</code>（纯 Python 标准库，零外部 CDN）离线生成 · 直接双击 <code>file://</code> 可用</footer>
+</div>
+<pre id="buyPayload" class="hidden">C140853	1N4742A	单板x1	MOQ=5	库存=31990	位号=D4
+C2566	IRF540NPBF	单板x1	MOQ=5	库存=99830	位号=Q1</pre>
+<script>
+(() => {
+  const rows = Array.from(document.querySelectorAll('tbody tr[data-search]'));
+  const sb = document.getElementById('searchBox');
+  sb.addEventListener('input', () => {
+    const q = (sb.value || '').trim().toLowerCase();
+    rows.forEach(tr => tr.classList.toggle('hidden', q && !(tr.dataset.search || '').includes(q)));
+  });
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const r = document.documentElement;
+    r.setAttribute('data-theme', r.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  });
+  const btn = document.getElementById('btnCopyBuy');
+  btn.addEventListener('click', async () => {
+    const txt = document.getElementById('buyPayload').textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      btn.textContent = '已复制 ✓';
+    } catch (_) {
+      btn.textContent = '复制失败';
+    }
+    setTimeout(() => btn.textContent = '复制需采购清单', 1500);
+  });
+})();
+</script>
+</body>
+</html>

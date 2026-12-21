@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from lceda_flow import cli, mcp_server, ui_report
+from lceda_flow import bom_view, cli, mcp_server, ui_report
 
 
 class TestMcpServer(unittest.TestCase):
@@ -277,6 +277,63 @@ class TestUiReportAndCli(unittest.TestCase):
                 sys.stdout = old_stdout
             self.assertEqual(rc2, 0)
             self.assertTrue(out_buf2.getvalue().startswith("[PASS] preflight"))
+
+    def test_bom_split_and_cli_offline(self) -> None:
+        spec_path = ROOT / "cases/case4_tesla_coil_12v_eco/spec.json"
+        cache_path = ROOT / "cases/lcsc_snapshot_cache_case4.json"
+        if not (spec_path.is_file() and cache_path.is_file()):
+            self.skipTest("case4 eco fixtures missing")
+        with tempfile.TemporaryDirectory() as td:
+            inv_path = Path(td) / "inv.json"
+            inv_path.write_text(
+                json.dumps(
+                    [
+                        {"lcsc": "C602037", "box": "4-4", "have": "∞", "name": "22uF", "pkg": "C0805"},
+                        {"lcsc": "C22624", "box": "5-2", "have": "10", "name": "B5819WS", "pkg": "SOD-323"},
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            out_html = Path(td) / "bom_split.html"
+            out_buf = io.StringIO()
+            old_stdout = sys.stdout
+            try:
+                sys.stdout = out_buf
+                rc = cli.main(
+                    [
+                        "bom-split",
+                        str(spec_path),
+                        "--inventory",
+                        str(inv_path),
+                        "--cache",
+                        str(cache_path),
+                        "--offline",
+                        "--out",
+                        str(out_html),
+                        "--guide-3d",
+                        "case4_eco_3d_guide.html",
+                        "--summary",
+                    ]
+                )
+            finally:
+                sys.stdout = old_stdout
+            self.assertEqual(rc, 0)
+            self.assertTrue(out_buf.getvalue().startswith("[PASS] bom-split"))
+            txt = out_html.read_text(encoding="utf-8")
+            self.assertIn("盒 4-4", txt)
+            self.assertIn("C2566", txt)
+            self.assertIn("case4_eco_3d_guide.html", txt)
+            self.assertNotIn("https://", txt)
+            self.assertNotIn("/home/zhuqs", txt)
+
+            # Verify split counts directly via API
+            spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            inv = bom_view.load_inventory_map(inv_path)
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+            split = bom_view.split_bom_by_inventory(spec, inventory=inv, lcsc_details=cache)
+            self.assertEqual(split["totals"]["owned_lines"], 2)
+            self.assertEqual(split["totals"]["owned_qty"], 7)  # C1-C4 (4) + D1-D3 (3)
+            self.assertEqual(split["totals"]["excluded_qty"], 3)  # PAD1-3
 
 
 if __name__ == "__main__":

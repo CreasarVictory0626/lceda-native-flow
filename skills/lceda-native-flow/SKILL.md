@@ -19,3 +19,6 @@ description: >-
    - 局部换料/小改：`python3 -m lceda_flow.cli patch <spec.json> --snapshot <out_dir>/route_snapshot.json --reroute-nets <N1,N2> --out <out_dir>`
    （自动锁死未受影响网络走线与过孔，避免全盘推倒重布。）
 5. **验收与交付**：确认 `ACCEPTANCE_REPORT.md` 显示 **冷启动 `sch_Drc` 与 `pcb_Drc` 均为 0 错误 / 0 警告 / 0 飞线**、Gerber 图层非空、禁孔区 `.DRL` 钻孔数 `== 0`、BOM 剔除 `TP*` 且全量实时有货。
+6. **双栏 BOM 盘点与 3D 装配展示网页**（交付给使用者/评委时必做）：
+   - 运行 `python3 -m lceda_flow.cli bom-split <spec.json> --inventory <inventory.json> --cache <cache.json> --out <bom_split.html>`（去掉 `--offline` 可实时复核立创 `stockNumber`/MOQ/单价），明确拆出 **已有库存复用（盒位，¥0）**、**需独立采购 BOM（实时库存与 MOQ）** 与 **免买焊孔/测试点**；
+   - 若项目含板外辅料（供电诱骗线、绕线、散热片、PVC 骨架、外壳等），同步产出**零外部 CDN、离线 `file://` 可开的交互式 3D 装配图解 HTML**（含真实 mm 比例、爆炸拆解、点选聚焦、通电演示、焊孔接线对照表及官方手册参考文献），并把双页入口挂入 `docs/showcase.html` 与 `README.md`。

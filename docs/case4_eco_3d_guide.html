@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Case4 Tesla Coil Eco · 3D 整体结构与板外辅料图解</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --bg-panel: #0f172a;
+    --bg-card: #131c31;
+    --bg-card-hover: #192440;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(16, 185, 129, 0.45);
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --copper: #f59e0b;
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --info: #38bdf8;
+    --violet: #a78bfa;
+    --radius: 14px;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 20% 0%, #10203a 0%, #080d1a 55%, #050811 100%);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: #34d399; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.88em;
+    color: #fde68a;
+  }
+  .wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px 24px 64px;
+  }
+  header.hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 2.8vw, 31px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #f8fafc;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 14px;
+    max-width: 780px;
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .badge b { color: #f8fafc; font-weight: 600; }
+  .badge.warn {
+    border-color: rgba(239, 68, 68, 0.4);
+    background: var(--danger-soft);
+    color: #fecaca;
+  }
+
+  /* 3D Workbench */
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 16px;
+    margin-bottom: 34px;
+    align-items: stretch;
+  }
+  @media (max-width: 1120px) {
+    .studio { grid-template-columns: 1fr; }
+  }
+  .viewport-card {
+    position: relative;
+    background: radial-gradient(circle at 50% 42%, #152238 0%, #0b1222 65%, #070b16 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    min-height: 660px;
+    display: flex;
+    flex-direction: column;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(10, 16, 30, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    z-index: 3;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  button.ctrl {
+    appearance: none;
+    background: rgba(30, 41, 59, 0.8);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  button.ctrl:hover {
+    background: rgba(51, 65, 85, 0.9);
+    color: #f8fafc;
+    border-color: rgba(148, 163, 184, 0.4);
+  }
+  button.ctrl.active {
+    background: var(--accent-soft);
+    color: #6ee7b7;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+  }
+  button.ctrl.power.active {
+    background: rgba(167, 139, 250, 0.22);
+    color: #ddd6fe;
+    border-color: #a78bfa;
+    box-shadow: 0 0 16px rgba(167, 139, 250, 0.28);
+  }
+  .slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .slider-wrap input[type="range"] {
+    width: 96px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .canvas-box {
+    position: relative;
+    flex: 1;
+    min-height: 515px;
+    touch-action: none;
+  }
+  canvas#scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  canvas#scene:active { cursor: grabbing; }
+  .hud-bottom {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .hud-pill {
+    background: rgba(9, 14, 26, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    backdrop-filter: blur(8px);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+  .hud-pill b { color: #f8fafc; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sidebar-head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .part-list {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .part-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    background: rgba(19, 28, 49, 0.72);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+    width: 100%;
+  }
+  .part-item:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(148, 163, 184, 0.25);
+  }
+  .part-item.active {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: var(--accent);
+  }
+  .part-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: #0b1120;
+  }
+  .part-meta { min-width: 0; flex: 1; }
+  .part-meta .name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .part-meta .sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .part-tag {
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(148, 163, 184, 0.12);
+    color: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .part-tag.hot {
+    background: var(--danger-soft);
+    color: #fca5a5;
+  }
+  .inspector {
+    padding: 15px 16px 18px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .inspector h3 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .inspector .spec-chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .inspector p.desc {
+    margin: 0 0 10px;
+    font-size: 12.8px;
+    color: #cbd5e1;
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 6px 10px;
+    font-size: 12.2px;
+    margin-bottom: 10px;
+    padding: 9px 11px;
+    background: rgba(8, 13, 26, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .kv dt { color: var(--text-muted); font-weight: 600; }
+  .kv dd { margin: 0; color: #e2e8f0; }
+  .tip-box {
+    font-size: 12.2px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+  }
+  .tip-box.danger {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fecaca;
+  }
+
+  /* Sections */
+  section.block {
+    margin-bottom: 34px;
+  }
+  .sec-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-title h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #f8fafc;
+  }
+  .sec-title span {
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+  .cards-6 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1060px) { .cards-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .cards-6 { grid-template-columns: 1fr; } }
+  .item-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+    cursor: pointer;
+  }
+  .item-card:hover {
+    border-color: rgba(16, 185, 129, 0.45);
+    transform: translateY(-2px);
+  }
+  .item-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .item-svg {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: rgba(8, 13, 26, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+  .item-card h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #f8fafc;
+  }
+  .item-card .price {
+    font-size: 11.5px;
+    color: #6ee7b7;
+    margin-top: 2px;
+  }
+  .item-card p {
+    margin: 0;
+    font-size: 12.8px;
+    color: #cbd5e1;
+  }
+  .item-card ul {
+    margin: 0;
+    padding-left: 17px;
+    font-size: 12.3px;
+    color: var(--text-dim);
+  }
+  .item-card ul li { margin-bottom: 3px; }
+  .item-card ul b { color: #e2e8f0; }
+
+  /* Two-column guide */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 16px;
+  }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .panel h3 {
+    margin: 0 0 10px;
+    font-size: 15.5px;
+    color: #f8fafc;
+  }
+  table.wire-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.6px;
+    margin-bottom: 12px;
+  }
+  table.wire-table th, table.wire-table td {
+    padding: 8px 9px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  table.wire-table th {
+    color: var(--text-dim);
+    font-weight: 600;
+    background: rgba(8, 13, 26, 0.45);
+  }
+  table.wire-table tr:last-child td { border-bottom: none; }
+  .pcb-fig {
+    background: #04070e;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .pcb-fig img {
+    max-width: 100%;
+    border-radius: 6px;
+    display: block;
+    margin: 0 auto;
+  }
+  .pcb-fig figcaption {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 780px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    background: rgba(8, 13, 26, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 12.5px;
+  }
+  .step > b:first-child {
+    display: block;
+    color: #34d399;
+    margin-bottom: 5px;
+  }
+  .safety-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 900px) { .safety-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .safety-strip { grid-template-columns: 1fr; } }
+  .safe-item {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #fecaca;
+  }
+  .safe-item > b:first-child { display: block; color: #fff; margin-bottom: 4px; font-size: 13px; }
+
+  /* References */
+  section#references {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+  }
+  section#references h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: #f8fafc;
+  }
+  section#references ol {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 12.6px;
+    color: var(--text-dim);
+  }
+  section#references li {
+    margin-bottom: 8px;
+  }
+  section#references li b { color: #e2e8f0; }
+  footer.note {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11.8px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">JLCEDA Native Flow · Case4_Tesla_Coil_Eco · 交互式 3D 装配图解</div>
+      <h1>12V 充电宝特斯拉线圈：6 件板外辅料形状、位置与接线全览</h1>
+      <p>
+        按真实毫米比例还原 <code>48 × 34 mm</code> 降本手焊板<sup><a href="#ref-4">[4]</a></sup>与全部 6 件板外辅料的空间关系。
+        拖拽旋转视角、滚轮缩放、拖动<strong>爆炸拆解</strong>滑块看内部结构，点击部件即可把镜头对准并查看淘宝搜索词、替代方案和接孔提醒。
+      </p>
+    </div>
+    <div class="hero-badges">
+      <div class="badge">PCB 尺寸 <b>48 × 34 mm</b></div>
+      <div class="badge">甜点功耗 <b>12V · 0.75–1.25A</b></div>
+      <div class="badge">谐振频率 <b>≈650–850 kHz</b></div>
+      <div class="badge warn">⚠ <b>Q1 铁片 = DRAIN 高压脉冲</b></div>
+    </div>
+  </header>
+
+  <section class="studio" aria-label="交互式 3D 装配工作台">
+    <div class="viewport-card">
+      <div class="toolbar">
+        <div class="btn-group">
+          <button class="ctrl active" data-view="iso">等轴测 3D</button>
+          <button class="ctrl" data-view="front">正视图</button>
+          <button class="ctrl" data-view="top">俯视图</button>
+          <button class="ctrl" data-view="pcb">PCB 近景</button>
+          <button class="ctrl" data-view="gap">间隙特写</button>
+          <button class="ctrl" data-view="all">复位全貌</button>
+        </div>
+        <div class="btn-group">
+          <button class="ctrl power active" id="btnPower">⚡ 通电演示: 开</button>
+          <button class="ctrl active" id="btnLabels">标注</button>
+          <button class="ctrl active" id="btnDims">尺寸</button>
+          <button class="ctrl active" id="btnPB">充电宝虚影</button>
+          <label class="slider-wrap" title="拉开各层空间以便查看 PVC 管、次级、初级和散热片装配关系">
+            <span>爆炸拆解</span>
+            <input type="range" id="explodeRange" min="0" max="100" value="0" />
+            <span id="explodeVal">0%</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="scene"></canvas>
+        <div class="hud-bottom">
+          <div class="hud-pill"><b>操作：</b>左键拖拽旋转 · 滚轮缩放 · 点击右侧列表聚焦部件</div>
+          <div class="hud-pill legend">
+            <span><i class="dot" style="background:#ef4444"></i>+12V 红线</span>
+            <span><i class="dot" style="background:#94a3b8"></i>GND 黑线</span>
+            <span><i class="dot" style="background:#fb923c"></i>初级粗线 (4–5匝)</span>
+            <span><i class="dot" style="background:#f59e0b"></i>次级细线 (450–500匝)</span>
+            <span><i class="dot" style="background:#38bdf8"></i>磁场耦合</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>装配部件清单（点选聚焦 3D）</h2>
+        <button class="ctrl" id="btnClearSel" style="padding:3px 8px;font-size:11px;">全部显示</button>
+      </div>
+      <div class="part-list" id="partList"></div>
+      <div class="inspector" id="inspector"></div>
+    </aside>
+  </section>
+
+  <!-- 6 concrete cards -->
+  <section class="block">
+    <div class="sec-title">
+      <h2>一、6 件板外辅料「人话说明」：到底是什么、长什么样、去哪买</h2>
+      <span>点击任意卡片，自动滚回 3D 并高亮该部件</span>
+    </div>
+    <div class="cards-6" id="cardsGrid"></div>
+  </section>
+
+  <!-- Exact wiring + real PCB photo -->
+  <section class="block">
+    <div class="sec-title">
+      <h2>二、实板焊孔对照 &amp; 新手手焊 3 大必看细节</h2>
+      <span>已按真实 <code>Case4_Tesla_Coil_Eco</code> 双层布线核对焊孔位置</span>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>PAD1 / PAD2 / PAD3 焊孔接线表（板上免买端子，直焊导线）</h3>
+        <table class="wire-table">
+          <thead>
+            <tr>
+              <th>焊盘组</th>
+              <th>上孔（偏 +Y / 靠板顶）</th>
+              <th>下孔（偏 -Y / 靠板底）</th>
+              <th>接什么线 &amp; 核对技巧</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>PAD1</code><br><span style="color:var(--text-muted);font-size:11px">板左沿</span></td>
+              <td><b>Pin 2 = GND（−）</b><br><span style="color:var(--text-muted)">连通背面整面地铜</span></td>
+              <td><b>Pin 1 = VIN_RAW（+12V）</b><br><span style="color:var(--text-muted)">粗红线直连 D1 / D2</span></td>
+              <td>USB-C PD 12V 诱骗线剪开的<b>红线接下孔</b>、<b>黑线接上孔</b><sup><a href="#ref-3">[3]</a></sup>。<i>（务必看清红粗线再焊，别只看上方丝印 <code>WIRE:+/-</code> 顺序！）</i></td>
+            </tr>
+            <tr>
+              <td><code>PAD2</code><br><span style="color:var(--text-muted);font-size:11px">板右上沿<br>丝印 PRI</span></td>
+              <td><b>Pin 1 = +12V</b><br><span style="color:var(--text-muted)">背层粗蓝线至滤波电容</span></td>
+              <td><b>Pin 2 = DRAIN</b><br><span style="color:var(--text-muted)">顶层粗红线直连 Q1 中脚</span></td>
+              <td>初级粗线 <b>4–5 匝</b>的两头。<b>不区分正反，上电不亮灯就断电对调这两根！</b></td>
+            </tr>
+            <tr>
+              <td><code>PAD3</code><br><span style="color:var(--text-muted);font-size:11px">板右下沿<br>丝印 SEC</span></td>
+              <td><b>Pin 1 = SEC_BOT</b><br><span style="color:var(--text-muted)">细红线连 R1 / R3</span></td>
+              <td><b>Pin 2 = GND</b><br><span style="color:var(--text-muted)">短红线连 D3 阳极</span></td>
+              <td>次级细漆包线<b>底端那根刮漆上锡后焊入上孔</b>；下孔一般<b>悬空</b>即可（也可选接屏蔽地/独立地针）。</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="steps">
+          <div class="step">
+            <b>1. 漆包线必须先去漆</b>
+            漆包线表面有一层透明/橘黄<b>绝缘漆</b>，直接焊根本不上锡！用<b>美工刀轻刮</b>掉端头 5mm 漆皮（或砂纸磨），或打火机快速燎红再蹭掉碳灰，露出亮铜色后马上沾松香上锡。
+          </div>
+          <div class="step">
+            <b>2. 初级与次级留 3–5mm 间隙</b>
+            初级线不是死死缠在细铜线上！先在次级管底部垫 3–4mm 厚的泡沫/EVA/硬纸条绕好初级，抽掉（或保留绝缘衬垫），确保中间留空气隙，避免高压击穿烧毁 <code>Q1</code>。
+          </div>
+          <div class="step">
+            <b>3. 顶球比管口小，加纸片托盘</b>
+            标准乒乓球直径 <b>Ø40mm</b>，PVC 管口是 <b>Ø50mm</b>，直接放会掉进管里！剪一块 Ø52mm 圆硬纸片（或塑料瓶盖）粘在管顶封口，把锡箔球粘在中央并接牢次级顶线。
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>真实嘉立创原生 PCB 俯视参考图（与 3D 方位 1:1 一致）</h3>
+        <figure class="pcb-fig" style="margin:0;">
+          <img src="images/case4_tesla_coil_eco_pcb.png" alt="Case4_Tesla_Coil_Eco 嘉立创原生 PCB 渲染图" />
+          <figcaption>
+            左：<code>PAD1</code>（下孔 <code>+12V</code> 连 <code>D1/D2</code>，上孔 <code>GND</code>）；
+            顶中：<code>Q1 IRF540NPBF</code>（背侧铁片朝上出板外装散热片<sup><a href="#ref-1">[1]</a></sup>）；
+            中右竖插：<code>D4 1N4742A</code> 12V 稳压管<sup><a href="#ref-2">[2]</a></sup>；
+            右：<code>PAD2 (PRI)</code> 初级、<code>PAD3 (SEC)</code> 次级反馈。
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Safety -->
+  <section class="block">
+    <div class="sec-title">
+      <h2>三、首次通电安全红线</h2>
+      <span>遵循这 4 条，整机稳定凉爽工作在甜点区</span>
+    </div>
+    <div class="safety-strip">
+      <div class="safe-item">
+        <b>1. 仅用 12V 1.65A 充电宝</b>
+        禁止边充边玩，禁止用市电直连适配器。降本版去掉了独立 PPTC 和 TVS，依靠充电宝自身过流保护兜底。
+      </div>
+      <div class="safe-item">
+        <b>2. 散热片带高压脉冲</b>
+        <code>Q1 IRF540NPBF</code> 金属背片直连 <code>DRAIN</code>（反峰约 35–42V），<b>严禁碰手、碰 GND 铜皮或桌面金属</b>，摸前先断电。
+      </div>
+      <div class="safe-item">
+        <b>3. 手机/电脑移开 0.5–1 米</b>
+        ~700 kHz 近场射频强电磁干扰，会干扰触控屏、无线鼠标、手表和银行卡磁条；医疗植入电子设备务必远离。
+      </div>
+      <div class="safe-item">
+        <b>4. 每次连续运行 ≤ 3 分钟</b>
+        让小散热片和漆包线自然降温；若电流偏大（&gt;1.35A）或发烫明显，将初级从 4 匝加到 5–6 匝或略微调大初级内径。
+      </div>
+    </div>
+  </section>
+
+  <!-- References -->
+  <section id="references">
+    <h2>参考文献与官方技术资料</h2>
+    <ol>
+      <li id="ref-1">
+        <b>Infineon Technologies / International Rectifier.</b>
+        <i>IRF540NPbF HEXFET Power MOSFET Datasheet</i> (100 V, 33 A, R<sub>DS(on)</sub> ≈ 44 mΩ, TO-220AB).
+        官方手册编号：<code>PD-94396</code>（无 DOI，定义栅极耐压 ±20 V、漏源击穿 100 V 及背片 Tab 与 Pin 2 Drain 内部直连关系）。
+      </li>
+      <li id="ref-2">
+        <b>Vishay Semiconductors / JEDEC.</b>
+        <i>1N4742A Silicon Planar Power Zener Diode Datasheet</i> (12 V, 1 W, DO-41).
+        官方手册编号：<code>Doc. No. 85816</code>（无 DOI，用作 Q1 栅源正向 12 V 过压钳位保护参考）。
+      </li>
+      <li id="ref-3">
+        <b>USB Implementers Forum (USB-IF).</b>
+        <i>USB Power Delivery Specification</i>（标准无 DOI，定义 USB-C PD 12 V 诱骗协商档位与充电宝 19.8 W 输出协议兼容性）。
+      </li>
+      <li id="ref-4">
+        <b>lceda-native-flow 工程实测数据（2026）.</b>
+        <i>Case4_Tesla_Coil_Eco</i> 原生嘉立创设计源文件与冷启动 DRC 报告：
+        <code>cases/case4_tesla_coil_12v_eco/spec.json</code> 与 <code>docs/CASE4_TESLA_COIL_GUIDE.md</code>
+        （JLCEDA Pro 4.1.100，48 × 34 mm 双层板，<code>sch=0 / pcb=0 / ratline=0</code>）。
+      </li>
+    </ol>
+  </section>
+  <footer class="note">
+    单文件离线 3D 可视化引擎（纯 HTML5 Canvas，零外部 CDN 依赖）· 直接双击 <code>file://</code> 即可流畅交互
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------------- Part metadata (synchronized 3D <-> sidebar <-> bottom cards) ----------------
+  const PARTS = [
+    {
+      id: 'pd',
+      short: '1',
+      name: 'USB-C PD 12V 诱骗头 / 线',
+      sub: '供电入口 · 接 PAD1 (+ / GND)',
+      badge: '约 ¥3–8',
+      swatch: '#38bdf8',
+      spec: 'PD 3.0 · 固定 12V 输出',
+      hot: false,
+      view: { yaw: -0.95, pitch: 0.42, dist: 150, tx: -72, ty: 0, tz: 12 },
+      desc: '普通充电宝插线默认只出 5V。这颗小黑头里藏着一颗 PD 协议小芯片，会“骗”充电宝切到 12V 1.65A 档位并从另一头甩出红/黑两根裸线。',
+      where: '位于整套装置最左侧，USB-C 一端插充电宝，甩出的红/黑导线焊进 PCB 左边 PAD1。',
+      wire: '红线（+12V）焊 PAD1 下孔（连通粗红线到 D1/D2）；黑线（GND）焊 PAD1 上孔。',
+      buy: '搜“USB-C PD 12V 诱骗线 带裸线”或“Type-C 12V 诱骗器模块”（选带固定 12V 档、电流 ≥2A）。',
+      pit: '买前确认你的充电宝外壳参数写了支持 12V 档（如 12V⎓1.65A）；如果不小心接反，板上的 D1/D2 并联肖特基会帮你挡住。',
+      svg: `<svg viewBox="0 0 48 48" width="42" height="42"><rect x="4" y="18" width="9" height="12" rx="2" fill="#94a3b8"/><rect x="12" y="15" width="16" height="18" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/><circle cx="20" cy="24" r="2.2" fill="#38bdf8"/><path d="M28 20 C35 20, 36 14, 44 14" stroke="#ef4444" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 28 C35 28, 36 34, 44 34" stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
+    },
+    {
+      id: 'pcb',
+      short: '板',
+      name: 'Case4 Eco 驱动 PCB 主板',
+      sub: '48 × 34 mm · 仅买 Q1+D4 两颗料',
+      badge: '核心板',
+      swatch: '#10b981',
+      spec: '48 × 34 × 1.6 mm 双层板',
+      hot: false,
+      view: { yaw: -0.45, pitch: 0.72, dist: 120, tx: -34, ty: 1, tz: 8 },
+      desc: '整套特斯拉线圈的“发动机控制器”。左边收 12V 直流并靠盒装陶瓷电容稳住脉冲，右边用 IRF540N 高速开关每秒约 70 万次泵动初级线圈。',
+      where: '平放在线圈左侧约 26 mm 外（垫 4 个小脚/硬纸垫离桌 2 mm，避免背面焊点划伤或碰金属桌）。',
+      wire: '左 PAD1 接供电；右上 PAD2 接初级 4–5 匝；右下 PAD3 上孔接次级底端细线。',
+      buy: '用嘉立创桌面端打样 5 片（配合无铅 OSP 免费券）；板上只需外购 IRF540NPBF + 1N4742A。',
+      pit: 'PCB 下面严禁垫导静电海绵、金属盒或湿纸巾！通电后背面铺满 GND 铜皮，如果碰到 Q1 散热片会瞬间短路。',
+      svg: `<svg viewBox="0 0 48 48" width="42" height="42"><rect x="4" y="10" width="40" height="28" rx="4" fill="#065f46" stroke="#34d399" stroke-width="1.6"/><circle cx="10" cy="20" r="2.2" fill="#fbbf24"/><circle cx="10" cy="28" r="2.2" fill="#fbbf24"/><rect x="20" y="12" width="8" height="7" rx="1" fill="#0f172a" stroke="#cbd5e1"/><circle cx="38" cy="18" r="2.2" fill="#fbbf24"/><circle cx="38" cy="30" r="2.2" fill="#fbbf24"/><path d="M12 28 L24 28 L24 19 M24 19 L36 18" stroke="#34d399" stroke-width="1.6" fill="none"/></svg>`
+    },
+    {
+      id: 'heatsink',
+      short: '5',
+      name: 'TO-220 铝散热片 + M3 螺丝',
+      sub: '锁在 Q1 背片上 · 向板外悬空',
+      badge: '约 ¥1–2 / 废铝片¥0',
+      swatch: '#ef4444',
+      spec: '约 20 × 15 × 12 mm 铝鳍片',
+      hot: true,
+      view: { yaw: 0.55, pitch: 0.45, dist: 105, tx: -32, ty: 16, tz: 15 },
+      desc: '一块带竖向梳子鳍片的小铝块，用一颗 M3 短螺丝穿过 Q1 (IRF540N) 顶部圆孔锁紧，用来散掉高速开关产生的热量；家里拆旧电源的废铝片也行。',
+      where: '立在 PCB 顶边缘中央 Q1 的正后方，散热鳍片全部朝板外悬空（完全不压占板面）。',
+      wire: '机械固定在 Q1 金属背片上，不接任何导线——但它电气上直通 Q1 的 DRAIN 漏极！',
+      buy: '搜“TO-220 小散热片 20x15x10 带 M3 螺丝”（常 ¥1 买几个）；有绝缘硅胶垫片+绝缘粒更稳妥。',
+      pit: '高能警告：Q1 铁片 = DRAIN（脉冲峰值约 35–42V），通电时严禁手指去摸散热片测温，也别让散热片垂下来碰到桌面上金属物体！',
+      svg: `<svg viewBox="0 0 48 48" width="42" height="42"><rect x="10" y="10" width="28" height="28" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/><line x1="16" y1="10" x2="16" y2="38" stroke="#64748b" stroke-width="2"/><line x1="22" y1="10" x2="22" y2="38" stroke="#64748b" stroke-width="2"/><line x1="28" y1="10" x2="28" y2="38" stroke="#64748b" stroke-width="2"/><line x1="34" y1="10" x2="34" y2="38" stroke="#64748b" stroke-width="2"/><circle cx="24" cy="24" r="5" fill="#94a3b8" stroke="#ef4444" stroke-width="2"/></svg>`
+    },
+    {
+      id: 'pvc',
+      short: '4',
+      name: 'PVC 管骨架（或硬纸筒替代）',
+      sub: 'Ø50 × 100 mm 绝缘空心圆管',
+      badge: '约 ¥3–6 / 废纸筒¥0',
+      swatch: '#cbd5e1',
+      spec: '外径 Ø50 mm · 高 100 mm',
+      hot: false,
+      view: { yaw: 0.55, pitch: 0.34, dist: 215, tx: 46, ty: 0, tz: 54 },
+      desc: '一根白色/灰白色的空心塑料下水管（或干净的保鲜膜/奶茶硬纸筒）。它只负责把 450–500 圈超细漆包线整齐托住立起来，本身不导电、不参与电路。',
+      where: '竖立在 PCB 右侧约 30 mm 开外，底座平贴桌面（建议热熔胶黏一小块绝缘硬塑料底板防倒）。',
+      wire: '无接线。注意务必保证干燥无水汽。',
+      buy: '五金店/淘宝搜“50 PVC管 10cm 白色 绝缘”或直接剪一段 Ø45–55mm 坚固的保鲜膜纸筒替代。',
+      pit: '绝对别用带金属铝箔内壁的薯片筒、也别用含碳发黑的导电塑料管，否则交变磁场会被它吃光，完全起不振！',
+      svg: `<svg viewBox="0 0 48 48" width="42" height="42"><ellipse cx="24" cy="11" rx="13" ry="4.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><path d="M11 11 V37 A13 4.5 0 0 0 37 37 V11" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/><ellipse cx="24" cy="11" rx="9" ry="2.8" fill="#475569"/></svg>`
+    },
+    {
+      id: 'secondary',
+      short: '2',
+      name: '次级漆包线（细铜丝）',
+      sub: 'Ø0.20 mm × ~80m · 密绕 450–500 匝',
+      badge: '约 ¥8–15',
+      swatch: '#f59e0b',
+      spec: '线径 Ø0.20 mm · 绕高 ~92 mm',
+      hot: false,
+      view: { yaw: 0.42, pitch: 0.25, dist: 205, tx: 46, ty: 0, tz: 52 },
+      desc: '像头发丝稍粗一点的橘红色亮铜线，外面涂了一层肉眼看不出来的透明绝缘漆。把它紧密、不重叠地一圈挨一圈绕满 PVC 管，就是升压产生高压电场的“主塔”。',
+      where: '紧密贴绕在 PVC 管外壁（底部留约 4 mm，顶部留约 4 mm），总绕线高度约 92 mm。',
+      wire: '上端引出接顶球锡箔纸；底端引出刮掉漆皮后上锡，焊到 PCB 的 PAD3 上孔（SEC_BOT）。PAD3 下孔一般悬空。',
+      buy: '搜“漆包线 0.20mm 100g”（约 350 米够绕 4 个；买 50g 小卷也绰绰有余）。',
+      pit: '新手头号翻车点：没刮漆直接焊！表面绝缘漆不导电，焊锡会滑掉。绕完立刻缠 2 圈透明胶带防散圈，切忌交叉叠绕。',
+      svg: `<svg viewBox="0 0 48 48" width="42" height="42"><rect x="13" y="8" width="22" height="32" rx="3" fill="#92400e" stroke="#fbbf24" stroke-width="1.4"/><g stroke="#f59e0b" stroke-width="1.4"><line x1="13" y1="12" x2="35" y2="12"/><line x1="13" y1="16" x2="35" y2="16"/><line x1="13" y1="20" x2="35" y2="20"/><line x1="13" y1="24" x2="35" y2="24"/><line x1="13" y1="28" x2="35" y2="28"/><line x1="13" y1="32" x2="35" y2="32"/><line x1="13" y1="36" x2="35" y2="36"/></g><path d="M13 38 C8 38, 6 42, 4 42" stroke="#fbbf24" stroke-width="1.8" fill="none"/><path d="M35 10 C40 10, 42 6, 44 6" stroke="#fbbf24" stroke-width="1.8" fill="none"/></svg>`
+    },
+    {
+      id: 'primary',
+      short: '3',
+      name: '初级线（粗铜线 / 硅胶线）',
+      sub: 'Ø0.8–1.0 mm · 松绕 4–5 匝',
+      badge: '约 ¥3–6',
+      swatch: '#fb923c',
+      spec: '内径 Ø58 mm · 留 3–5mm 间隙',
+      hot: false,
+      view: { yaw: 0.72, pitch: 0.24, dist: 145, tx: 30, ty: 0, tz: 19 },
+      desc: '比次级粗 4–5 倍的硬铜漆包线，或带绝缘皮的柔软硅胶电子线（20AWG 左右）。只需要在底部松松绕 4–5 圈，像电磁炉线圈一样隔空给次级“泵能量”。',
+      where: '套在 PVC 管底部外侧（高度约 8–28 mm 处），与次级细铜线保持一圈明显的 3–5 mm 空气绝缘间隙！',
+      wire: '两根线头直接焊入 PCB 右上角 PAD2 的两孔（+12V 与 DRAIN），无正反之分。',
+      buy: '搜“0.8mm 漆包线 1m”或“20AWG 硅胶线 1m”（家里废网线抽出几股粗铜线/耳机线不行，太细）。',
+      pit: '首次上电如果不亮灯、电流 &lt;0.2A，别慌：先断电，把 PAD2 的两根初级线对调焊一次（反相即起振）！',
+      svg: `<svg viewBox="0 0 48 48" width="42" height="42"><rect x="17" y="6" width="14" height="36" rx="2" fill="#334155" opacity="0.55"/><path d="M10 18 C10 14, 38 14, 38 18 C38 22, 10 22, 10 26 C10 30, 38 30, 38 34" stroke="#fb923c" stroke-width="3.4" fill="none" stroke-linecap="round"/><line x1="10" y1="18" x2="4" y2="18" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/><line x1="38" y1="34" x2="44" y2="34" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/></svg>`
+    },
+    {
+      id: 'topload',
+      short: '6',
+      name: '顶球（乒乓球包厨房锡箔纸）',
+      sub: 'Ø40 mm 金属球壳 · 匀场电容端',
+      badge: '¥0（居家现成）',
+      swatch: '#e2e8f0',
+      spec: 'Ø40 mm 球形 · 光滑无毛刺',
+      hot: false,
+      view: { yaw: 0.45, pitch: 0.16, dist: 160, tx: 46, ty: 0, tz: 118 },
+      desc: '用厨房烤肉锡箔纸把一颗普通乒乓球尽量平顺地包紧，就成了一个超低成本的“各向同性金属均压球”。它起到顶部电容和集中释能作用，能把尖端电弧压稳并提高无线点灯距离。',
+      where: '坐在 PVC 管正顶端（因为 Ø40 球比 Ø50 管口小，先粘一块圆硬纸片/瓶盖托住球）。',
+      wire: '把次级最上端刮好漆的细铜线牢牢压/缠贴在锡箔纸表面，再用一小块锡箔或透明胶带按紧确保导电接触。',
+      buy: '完全不用买！家里随便找颗乒乓球 + 一小张厨房铝箔；追求颜值也可 ¥5 搜“40mm 空心不锈钢球”。',
+      pit: '锡箔尽量抹光滑不要留尖角毛刺，尖角会提前喷电晕消耗能量，让隔空亮灯距离变短。',
+      svg: `<svg viewBox="0 0 48 48" width="42" height="42"><defs><radialGradient id="fg" cx="35%" cy="32%" r="68%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="55%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></radialGradient></defs><circle cx="24" cy="21" r="13" fill="url(#fg)" stroke="#cbd5e1" stroke-width="1"/><rect x="11" y="34" width="26" height="4" rx="1.5" fill="#d6d3d1"/><path d="M24 38 V44" stroke="#f59e0b" stroke-width="1.8"/></svg>`
+    }
+  ];
+
+  // ---------------- Build Sidebar & Bottom 6-Card Guide ----------------
+  const partListEl = document.getElementById('partList');
+  const inspectorEl = document.getElementById('inspector');
+  const cardsGridEl = document.getElementById('cardsGrid');
+  let selectedId = null;
+
+  function renderPartList() {
+    partListEl.innerHTML = '';
+    PARTS.forEach(p => {
+      const btn = document.createElement('button');
+      btn.className = 'part-item' + (selectedId === p.id ? ' active' : '');
+      btn.innerHTML = `
+        <span class="part-swatch" style="background:${p.swatch}">${p.short}</span>
+        <span class="part-meta">
+          <div class="name">${p.name}</div>
+          <div class="sub">${p.sub}</div>
+        </span>
+        <span class="part-tag ${p.hot ? 'hot' : ''}">${p.hot ? '⚠ 带电' : p.badge}</span>
+      `;
+      btn.addEventListener('click', () => selectPart(p.id, true));
+      partListEl.appendChild(btn);
+    });
+  }
+
+  function renderInspector() {
+    const p = PARTS.find(x => x.id === selectedId);
+    if (!p) {
+      inspectorEl.innerHTML = `
+        <h3>整体总览 <span class="spec-chip">1:1 毫米比例</span></h3>
+        <p class="desc">整套系统分三段平放桌面：<b>最左</b>是充电宝与 PD 12V 诱骗线，<b>中间</b>是 <code>48 × 34 mm</code> 驱动板（含背侧悬空散热片），<b>右侧</b>是竖立的 <code>Ø50 × 100 mm</code> 谐振线圈塔。</p>
+        <dl class="kv">
+          <dt>总占地</dt><dd>PCB + 线圈塔约 <code>14 × 7 × 14.5 cm</code>（不含充电宝）</dd>
+          <dt>板载外购</dt><dd>仅 <b>2 颗插件</b>（<code>IRF540NPBF</code> + <code>1N4742A</code>）</dd>
+          <dt>关键间隙</dt><dd>初级内壁与次级外壁保留 <b>3–5 mm</b> 空气隙</dd>
+          <dt>演示提示</dt><dd>右上打开 <b>⚡ 通电演示</b> 可看电流脉动与无线点灯</dd>
+        </dl>
+        <div class="tip-box">点选上方任意部件，3D 镜头会自动推近聚焦并告诉你“它长啥样、买什么、怎么接、别踩什么坑”。</div>
+      `;
+      return;
+    }
+    inspectorEl.innerHTML = `
+      <h3>${p.name} <span class="spec-chip">${p.spec}</span></h3>
+      <p class="desc">${p.desc}</p>
+      <dl class="kv">
+        <dt>位置</dt><dd>${p.where}</dd>
+        <dt>接线</dt><dd>${p.wire}</dd>
+        <dt>怎么买</dt><dd>${p.buy}</dd>
+      </dl>
+      <div class="tip-box ${p.hot ? 'danger' : ''}">${p.hot ? '<b>安全警告：</b>' : '<b>避坑提示：</b>'}${p.pit}</div>
+    `;
+  }
+
+  function renderCards() {
+    const offboardOrder = ['pd', 'secondary', 'primary', 'pvc', 'heatsink', 'topload'];
+    cardsGridEl.innerHTML = '';
+    offboardOrder.forEach(id => {
+      const p = PARTS.find(x => x.id === id);
+      const card = document.createElement('article');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-card-top">
+          <div class="item-svg">${p.svg}</div>
+          <div>
+            <h3>${p.name}</h3>
+            <div class="price">${p.badge} · ${p.spec}</div>
+          </div>
+        </div>
+        <p>${p.desc}</p>
+        <ul>
+          <li><b>装在哪：</b>${p.where}</li>
+          <li><b>怎么接：</b>${p.wire}</li>
+          <li><b>淘宝关键词：</b>${p.buy}</li>
+        </ul>
+      `;
+      card.addEventListener('click', () => {
+        selectPart(p.id, true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      cardsGridEl.appendChild(card);
+    });
+  }
+
+  // ---------------- Pure-Canvas 3D Projection Engine ----------------
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let state = {
+    powerOn: true,
+    showLabels: true,
+    showDims: true,
+    showPB: true,
+    explode: 0, // 0..1
+    t: 0,
+    // Camera orbit angles (radians) and target (mm)
+    yaw: -0.44,
+    pitch: 0.34,
+    dist: 282,
+    tx: -12,
+    ty: 2,
+    tz: 52,
+    // Smooth target
+    tyaw: -0.44,
+    tpitch: 0.34,
+    tdist: 282,
+    ttx: -12,
+    tty: 2,
+    ttz: 52
+  };
+
+  const VIEW_PRESETS = {
+    iso:   { yaw: -0.44, pitch: 0.34, dist: 282, tx: -12, ty: 2, tz: 52 },
+    front: { yaw: 0.0,   pitch: 0.08, dist: 255, tx: -8,  ty: 0, tz: 56 },
+    top:   { yaw: -0.02, pitch: 1.44, dist: 248, tx: -10, ty: 2, tz: 40 },
+    pcb:   { yaw: -0.35, pitch: 0.72, dist: 120, tx: -34, ty: 2, tz: 8  },
+    gap:   { yaw: 0.72,  pitch: 0.24, dist: 145, tx: 30,  ty: 0, tz: 19 },
+    all:   { yaw: -0.52, pitch: 0.34, dist: 295, tx: -15, ty: 0, tz: 48 }
+  };
+
+  function setCamera(v) {
+    state.tyaw = v.yaw;
+    state.tpitch = v.pitch;
+    state.tdist = v.dist;
+    state.ttx = v.tx;
+    state.tty = v.ty;
+    state.ttz = v.tz;
+  }
+
+  function selectPart(id, moveCam) {
+    selectedId = id;
+    renderPartList();
+    renderInspector();
+    if (id && moveCam) {
+      const p = PARTS.find(x => x.id === id);
+      if (p && p.view) setCamera(p.view);
+      document.querySelectorAll('.toolbar [data-view]').forEach(b => b.classList.remove('active'));
+    }
+  }
+
+  // Toolbar bindings
+  document.querySelectorAll('.toolbar [data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.toolbar [data-view]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setCamera(VIEW_PRESETS[btn.dataset.view]);
+    });
+  });
+  document.getElementById('btnClearSel').addEventListener('click', () => {
+    selectPart(null, false);
+    setCamera(VIEW_PRESETS.iso);
+  });
+  const btnPower = document.getElementById('btnPower');
+  btnPower.addEventListener('click', () => {
+    state.powerOn = !state.powerOn;
+    btnPower.classList.toggle('active', state.powerOn);
+    btnPower.textContent = state.powerOn ? '⚡ 通电演示: 开' : '⚡ 通电演示: 关';
+  });
+  const btnLabels = document.getElementById('btnLabels');
+  btnLabels.addEventListener('click', () => {
+    state.showLabels = !state.showLabels;
+    btnLabels.classList.toggle('active', state.showLabels);
+  });
+  const btnDims = document.getElementById('btnDims');
+  btnDims.addEventListener('click', () => {
+    state.showDims = !state.showDims;
+    btnDims.classList.toggle('active', state.showDims);
+  });
+  const btnPB = document.getElementById('btnPB');
+  btnPB.addEventListener('click', () => {
+    state.showPB = !state.showPB;
+    btnPB.classList.toggle('active', state.showPB);
+  });
+  const explodeRange = document.getElementById('explodeRange');
+  const explodeVal = document.getElementById('explodeVal');
+  explodeRange.addEventListener('input', () => {
+    state.explode = parseFloat(explodeRange.value) / 100;
+    explodeVal.textContent = explodeRange.value + '%';
+  });
+
+  // Pointer orbit & wheel zoom
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    state.tyaw += dx * 0.0085;
+    state.tpitch = Math.max(-0.08, Math.min(1.52, state.tpitch + dy * 0.0075));
+  });
+  canvas.addEventListener('pointerup', () => dragging = false);
+  canvas.addEventListener('pointercancel', () => dragging = false);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.tdist = Math.max(70, Math.min(460, state.tdist * (e.deltaY > 0 ? 1.09 : 0.91)));
+  }, { passive: false });
+
+  // High-DPI resize
+  let cw = 800, ch = 520, dpr = 1;
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    cw = Math.max(300, r.width);
+    ch = Math.max(380, r.height);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Math & Camera helpers (X right, Y back/into screen, Z up)
+  let camPos = [0, 0, 0], basisR = [1, 0, 0], basisU = [0, 0, 1], basisF = [0, 1, 0], fov = 620;
+  function updateCamBasis() {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    // Camera sits at offset from target along (-sin(yaw)*cos(pitch), -cos(yaw)*cos(pitch), +sin(pitch))
+    camPos = [
+      state.tx + state.dist * sy * cp,
+      state.ty - state.dist * cy * cp,
+      state.tz + state.dist * sp
+    ];
+    let fx = state.tx - camPos[0], fy = state.ty - camPos[1], fz = state.tz - camPos[2];
+    let fl = Math.hypot(fx, fy, fz) || 1;
+    basisF = [fx / fl, fy / fl, fz / fl];
+    // right = forward x worldUp(0,0,1)
+    let rx = basisF[1], ry = -basisF[0], rz = 0;
+    let rl = Math.hypot(rx, ry) || 1;
+    basisR = [rx / rl, ry / rl, 0];
+    // up = right x forward
+    basisU = [
+      basisR[1] * basisF[2] - basisR[2] * basisF[1],
+      basisR[2] * basisF[0] - basisR[0] * basisF[2],
+      basisR[0] * basisF[1] - basisR[1] * basisF[0]
+    ];
+    fov = Math.min(cw, ch) * 1.18;
+  }
+
+  function project(x, y, z) {
+    const vx = x - camPos[0], vy = y - camPos[1], vz = z - camPos[2];
+    const cz = vx * basisF[0] + vy * basisF[1] + vz * basisF[2];
+    if (cz <= 4) return null;
+    const cx = vx * basisR[0] + vy * basisR[1] + vz * basisR[2];
+    const cy = vx * basisU[0] + vy * basisU[1] + vz * basisU[2];
+    const s = fov / cz;
+    return { x: cw * 0.5 + cx * s, y: ch * 0.52 - cy * s, d: cz, s };
+  }
+
+  function partAlpha(id) {
+    if (!selectedId) return 1.0;
+    if (id === 'bg') return 0.55;
+    return id === selectedId ? 1.0 : 0.16;
+  }
+
+  function parseHex(h) {
+    if (h.startsWith('rgb')) return h;
+    const n = parseInt(h.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function shadeColor(hex, factor, alpha = 1) {
+    const [r, g, b] = parseHex(hex);
+    const rr = Math.max(0, Math.min(255, Math.round(r * factor)));
+    const gg = Math.max(0, Math.min(255, Math.round(g * factor)));
+    const bb = Math.max(0, Math.min(255, Math.round(b * factor)));
+    return alpha >= 0.999 ? `rgb(${rr},${gg},${bb})` : `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
+  }
+
+  // Sun light vector (normalized)
+  const L = [-0.45, -0.52, 0.72];
+  function lightDot(nx, ny, nz) {
+    const l = Math.hypot(nx, ny, nz) || 1;
+    return Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / l);
+  }
+
+  // Primitive draw queue (painter's algorithm)
+  let prims = [];
+
+  function pushFace(pts, color, stroke, partId, baseAlpha = 1, extraFactor = null) {
+    const pr = [];
+    let dSum = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = project(pts[i][0], pts[i][1], pts[i][2]);
+      if (!p) return;
+      pr.push(p);
+      dSum += p.d;
+    }
+    const a = pts[0], b = pts[1], c = pts[2];
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    // Flip toward camera for double-sided readability
+    const mcx = (a[0] + c[0]) * 0.5 - camPos[0];
+    const mcy = (a[1] + c[1]) * 0.5 - camPos[1];
+    const mcz = (a[2] + c[2]) * 0.5 - camPos[2];
+    if (nx * mcx + ny * mcy + nz * mcz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const f = extraFactor !== null ? extraFactor : (0.56 + 0.58 * lightDot(nx, ny, nz));
+    const al = baseAlpha * partAlpha(partId);
+    if (al < 0.02) return;
+    prims.push({
+      d: dSum / pr.length,
+      type: 'poly',
+      pr,
+      fill: shadeColor(color, f, al),
+      stroke: stroke ? shadeColor(stroke, 1, al * 0.9) : null
+    });
+  }
+
+  function addBox(x0, y0, z0, x1, y1, z1, color, stroke, partId, alpha = 1) {
+    const v = [
+      [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+      [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
+    ];
+    pushFace([v[0], v[1], v[2], v[3]], color, stroke, partId, alpha);
+    pushFace([v[4], v[5], v[6], v[7]], color, stroke, partId, alpha);
+    pushFace([v[0], v[1], v[5], v[4]], color, stroke, partId, alpha);
+    pushFace([v[2], v[3], v[7], v[6]], color, stroke, partId, alpha);
+    pushFace([v[1], v[2], v[6], v[5]], color, stroke, partId, alpha);
+    pushFace([v[3], v[0], v[4], v[7]], color, stroke, partId, alpha);
+  }
+
+  function addCylinder(cx, cy, z0, z1, r, segs, color, partId, alpha = 1, caps = true, hollowInner = 0) {
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2;
+      const a1 = ((i + 1) / segs) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const nx = Math.cos((a0 + a1) * 0.5), ny = Math.sin((a0 + a1) * 0.5);
+      const lit = 0.48 + 0.65 * lightDot(nx, ny, 0.22);
+      pushFace([
+        [cx + r * c0, cy + r * s0, z0],
+        [cx + r * c1, cy + r * s1, z0],
+        [cx + r * c1, cy + r * s1, z1],
+        [cx + r * c0, cy + r * s0, z1]
+      ], color, null, partId, alpha, lit);
+      if (hollowInner > 0) {
+        const litIn = 0.34 + 0.32 * lightDot(-nx, -ny, 0.35);
+        pushFace([
+          [cx + hollowInner * c0, cy + hollowInner * s0, z0],
+          [cx + hollowInner * c1, cy + hollowInner * s1, z0],
+          [cx + hollowInner * c1, cy + hollowInner * s1, z1],
+          [cx + hollowInner * c0, cy + hollowInner * s0, z1]
+        ], color, null, partId, alpha, litIn);
+        // top & bottom annulus rim
+        pushFace([
+          [cx + hollowInner * c0, cy + hollowInner * s0, z1],
+          [cx + r * c0, cy + r * s0, z1],
+          [cx + r * c1, cy + r * s1, z1],
+          [cx + hollowInner * c1, cy + hollowInner * s1, z1]
+        ], color, null, partId, alpha, 1.05);
+      }
+    }
+    if (caps && hollowInner === 0) {
+      const top = [], bot = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        top.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z1]);
+        bot.push([cx + r * Math.cos(a), cy + r * Math.sin(a), z0]);
+      }
+      pushFace(top, color, null, partId, alpha, 0.96);
+      pushFace(bot, color, null, partId, alpha, 0.5);
+    }
+  }
+
+  function addSeg(p0, p1, radiusMm, color, partId, alpha = 1, bias = 0) {
+    const a = project(p0[0], p0[1], p0[2]);
+    const b = project(p1[0], p1[1], p1[2]);
+    if (!a || !b) return;
+    const al = alpha * partAlpha(partId);
+    if (al < 0.02) return;
+    const pxW = Math.max(0.9, radiusMm * (a.s + b.s));
+    prims.push({
+      d: (a.d + b.d) * 0.5 + bias,
+      type: 'seg',
+      ax: a.x, ay: a.y, bx: b.x, by: b.y,
+      w: pxW,
+      color: shadeColor(color, 1, al)
+    });
+  }
+
+  function addPolyline(pts, radiusMm, color, partId, alpha = 1, bias = 0) {
+    for (let i = 0; i < pts.length - 1; i++) {
+      addSeg(pts[i], pts[i + 1], radiusMm, color, partId, alpha, bias);
+    }
+  }
+
+  function addSphereBillboard(cx, cy, cz, rMm, partId, styleFn) {
+    const p = project(cx, cy, cz);
+    if (!p) return;
+    const al = partAlpha(partId);
+    if (al < 0.02) return;
+    prims.push({
+      d: p.d,
+      type: 'custom',
+      draw: () => styleFn(p.x, p.y, rMm * p.s, al)
+    });
+  }
+
+  function bezierCurve(p0, p1, p2, p3, steps = 20) {
+    const out = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps, m = 1 - u;
+      out.push([
+        m*m*m*p0[0] + 3*m*m*u*p1[0] + 3*m*u*u*p2[0] + u*u*u*p3[0],
+        m*m*m*p0[1] + 3*m*m*u*p1[1] + 3*m*u*u*p2[1] + u*u*u*p3[1],
+        m*m*m*p0[2] + 3*m*m*u*p1[2] + 3*m*u*u*p2[2] + u*u*u*p3[2]
+      ]);
+    }
+    return out;
+  }
+
+  function addPulseDots(pts, speed, count, color, sizeMm, partId, phaseOffset = 0) {
+    if (!state.powerOn || pts.length < 2) return;
+    const segLen = [];
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1], pts[i+1][2]-pts[i][2]);
+      segLen.push(l); total += l;
+    }
+    for (let k = 0; k < count; k++) {
+      let s = ((state.t * speed + k / count + phaseOffset) % 1 + 1) % 1;
+      let target = s * total;
+      let idx = 0;
+      while (idx < segLen.length - 1 && target > segLen[idx]) { target -= segLen[idx]; idx++; }
+      const frac = segLen[idx] > 0 ? target / segLen[idx] : 0;
+      const a = pts[idx], b = pts[idx + 1];
+      const x = a[0] + (b[0] - a[0]) * frac;
+      const y = a[1] + (b[1] - a[1]) * frac;
+      const z = a[2] + (b[2] - a[2]) * frac;
+      addSphereBillboard(x, y, z, sizeMm, partId, (px, py, rad, al) => {
+        const g = ctx.createRadialGradient(px, py, 0, px, py, Math.max(2, rad * 2.2));
+        g.addColorStop(0, shadeColor('#ffffff', 1, al));
+        g.addColorStop(0.45, shadeColor(color, 1, al * 0.9));
+        g.addColorStop(1, shadeColor(color, 1, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(2, rad * 2.2), 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+  }
+
+  // PCB components copied from cases/case4_tesla_coil_12v_eco/spec.json (origin -58, -17)
+  const PCB_SMDS = [
+    ['D1', 13.0, 19.5, 2.2, 1.3, 0.9, '#1e293b'],
+    ['D2', 13.0, 14.5, 2.2, 1.3, 0.9, '#1e293b'],
+    ['R4', 12.5, 26.5, 1.1, 0.6, 0.4, '#334155'],
+    ['C1', 19.0, 19.5, 2.2, 1.3, 1.2, '#b45309'],
+    ['C2', 19.0, 15.0, 2.2, 1.3, 1.2, '#b45309'],
+    ['C3', 19.0, 10.5, 2.2, 1.3, 1.2, '#b45309'],
+    ['C4', 24.5, 10.5, 2.2, 1.3, 1.2, '#b45309'],
+    ['C5', 25.0, 20.5, 3.2, 1.6, 1.3, '#a16207'],
+    ['C6', 25.0, 16.0, 3.2, 1.6, 1.3, '#a16207'],
+    ['C7', 30.0, 18.0, 2.1, 1.3, 1.1, '#a16207'],
+    ['R1', 30.5, 13.0, 1.1, 0.6, 0.4, '#334155'],
+    ['R2', 30.5,  8.5, 1.1, 0.6, 0.4, '#334155'],
+    ['D3', 35.5,  8.5, 2.2, 1.3, 0.9, '#1e293b'],
+    ['R3', 35.0, 13.0, 1.1, 0.6, 0.4, '#334155']
+  ];
+
+  // ---------------- Build full scene every frame ----------------
+  function drawGridFloor() {
+    ctx.save();
+    ctx.lineWidth = 1;
+    const step = 20;
+    for (let x = -160; x <= 140; x += step) {
+      const a = project(x, -90, 0), b = project(x, 90, 0);
+      if (!a || !b) continue;
+      ctx.strokeStyle = x % 60 === 0 ? 'rgba(56,189,248,0.12)' : 'rgba(148,163,184,0.06)';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    for (let y = -90; y <= 90; y += step) {
+      const a = project(-160, y, 0), b = project(140, y, 0);
+      if (!a || !b) continue;
+      ctx.strokeStyle = y % 60 === 0 ? 'rgba(56,189,248,0.12)' : 'rgba(148,163,184,0.06)';
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    // Soft ambient shadow ellipses beneath PCB & coil tower
+    const drawShadow = (cx, cy, rMm, op) => {
+      const p = project(cx, cy, 0.1);
+      if (!p) return;
+      const rx = rMm * p.s * 1.15;
+      const ry = Math.max(6, rx * (0.35 + 0.55 * Math.sin(state.pitch)));
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rx);
+      g.addColorStop(0, `rgba(0,0,0,${op})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    };
+    drawShadow(-34, 0, 32, 0.45);
+    drawShadow(46, 0, 38, 0.52);
+    ctx.restore();
+  }
+
+  function buildScene() {
+    prims = [];
+    const ex = state.explode;
+    const dxPD = -ex * 28;
+    const dyHS = ex * 22;
+    const dzHS = ex * 10;
+    const dzSec = ex * 26;
+    const dxPri = ex * 24, dzPri = ex * 12;
+    const dzTop = ex * 62;
+    const coilX = 46, coilY = 0;
+
+    // --- 0. Reference Power Bank (translucent ghost) ---
+    if (state.showPB) {
+      addBox(-142 + dxPD * 1.3, -22, 0, -98 + dxPD * 1.3, 22, 13.5, '#1e293b', '#475569', 'bg', 0.42);
+      // Small bright digital readout stripe
+      addBox(-114 + dxPD * 1.3, -12, 13.55, -104 + dxPD * 1.3, 12, 13.8, '#0f172a', '#38bdf8', 'bg', 0.72);
+    }
+
+    // --- 1. USB-C PD 12V Trigger & Red/Black Wires ---
+    const tx0 = -98 + dxPD, tx1 = -76 + dxPD;
+    addBox(tx0 - 4, -4.2, 4.0, tx0 + 0.5, 4.2, 7.6, '#cbd5e1', '#64748b', 'pd'); // USB-C metal plug
+    addBox(tx0, -6.5, 1.8, tx1, 6.5, 9.8, '#0f172a', '#38bdf8', 'pd');          // PD trigger shell
+    addBox(tx0 + 6, -3.5, 9.85, tx0 + 13, 3.5, 10.1, '#10b981', null, 'pd');    // tiny indicator strip
+    const wireRed = bezierCurve(
+      [tx1, -2.6, 5.4],
+      [tx1 + 10, -5.0, 7.8],
+      [-60 + dxPD * 0.3, -4.2, 7.2],
+      [-52.5, -2.54, 3.9], 18
+    );
+    const wireBlk = bezierCurve(
+      [tx1, 2.6, 5.4],
+      [tx1 + 10, 5.2, 8.2],
+      [-60 + dxPD * 0.3, 4.5, 7.4],
+      [-52.5, 2.54, 3.9], 18
+    );
+    addPolyline(wireRed, 0.95, '#ef4444', 'pd');
+    addPolyline(wireBlk, 0.95, '#64748b', 'pd');
+    addPulseDots(wireRed, 0.65, 3, '#fde047', 1.2, 'pd');
+
+    // --- 2. Case4_Tesla_Coil_Eco PCB (48x34x1.6mm, Z=2.0..3.6) ---
+    // 4 tiny insulating corner standoffs
+    [[-56,-15],[-12,-15],[-56,15],[-12,15]].forEach(([sx, sy]) => {
+      addCylinder(sx, sy, 0, 2.0, 1.5, 8, '#475569', 'pcb', 0.85, true);
+    });
+    // PCB body (classic JLCEDA solder-mask green)
+    addBox(-58, -17, 2.0, -10, 17, 3.6, '#046c4e', '#10b981', 'pcb', 0.98);
+    // Gold bare wire hole pads (PAD1/2/3)
+    const pads = [
+      [-52.5, -2.54], [-52.5, 2.54], // PAD1: pin1 +, pin2 GND
+      [-15.5, 7.04],  [-15.5, 1.96], // PAD2: pin1 +12V, pin2 DRAIN
+      [-15.5, -2.46], [-15.5, -7.54] // PAD3: pin1 SEC_BOT, pin2 GND
+    ];
+    pads.forEach(([px, py]) => {
+      addCylinder(px, py, 3.6, 3.85, 1.75, 10, '#f59e0b', 'pcb', 1, true);
+      addCylinder(px, py, 3.82, 3.92, 0.85, 8, '#0b1120', 'pcb', 1, true);
+    });
+    // All SMD parts from spec.json
+    PCB_SMDS.forEach(([, sx, sy, w, h, dz, col]) => {
+      const wx = sx - 58, wy = sy - 17;
+      addBox(wx - w/2, wy - h/2, 3.6, wx + w/2, wy + h/2, 3.6 + dz, col, '#94a3b8', 'pcb');
+    });
+    // Power LED1 (glows blue when powerOn)
+    addBox(-41.2, 9.0, 3.6, -39.8, 10.0, 4.3, state.powerOn ? '#38bdf8' : '#1e3a8a', '#bae6fd', 'pcb');
+    if (state.powerOn) {
+      addSphereBillboard(-40.5, 9.5, 4.5, 4.2, 'pcb', (px, py, rad, al) => {
+        const g = ctx.createRadialGradient(px, py, 0, px, py, Math.max(4, rad * 1.4));
+        g.addColorStop(0, shadeColor('#e0f2fe', 1, al * 0.95));
+        g.addColorStop(0.4, shadeColor('#38bdf8', 1, al * 0.55));
+        g.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(px, py, Math.max(4, rad * 1.4), 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    // D4: 1N4742A DO-41 axial Zener diode (orange glass + black cathode band)
+    addBox(-23.9, 0.3, 4.5, -21.1, 4.7, 7.1, '#ea580c', '#fed7aa', 'pcb');
+    addBox(-23.95, 0.3, 4.48, -21.05, 1.35, 7.12, '#0f172a', null, 'pcb');
+    addPolyline([[-22.5, 0.3, 5.8], [-22.5, -1.3, 5.8], [-22.5, -1.3, 3.6]], 0.36, '#cbd5e1', 'pcb');
+    addPolyline([[-22.5, 4.7, 5.8], [-22.5, 6.3, 5.8], [-22.5, 6.3, 3.6]], 0.36, '#cbd5e1', 'pcb');
+
+    // Q1: IRF540NPBF TO-220AB standing at top edge (x=-32, y=10)
+    [-34.54, -32.0, -29.46].forEach(lx => {
+      addPolyline([[lx, 10.0, 3.6], [lx, 10.0, 7.4]], 0.42, '#e2e8f0', 'pcb');
+    });
+    addBox(-37.0, 10.0, 7.0, -27.0, 14.3, 16.0, '#111827', '#475569', 'pcb'); // epoxy body
+    addBox(-37.0, 14.3, 7.0, -27.0, 15.2, 22.2, '#cbd5e1', '#64748b', 'pcb'); // DRAIN metal tab!
+    // Red warning glow halo on tab when heatsink selected
+    if (selectedId === 'heatsink') {
+      addSphereBillboard(-32.0, 14.8, 19.0, 8.5, 'heatsink', (px, py, rad, al) => {
+        const g = ctx.createRadialGradient(px, py, 0, px, py, Math.max(8, rad));
+        g.addColorStop(0, shadeColor('#ef4444', 1, al * 0.45));
+        g.addColorStop(1, 'rgba(239,68,68,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, Math.max(8, rad), 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // Key simplified top copper traces for visual clarity
+    addPolyline([[-52.5,-2.54,3.72],[-45,-2.54,3.72],[-45,2.5,3.72],[-39,2.5,3.72]], 0.45, '#f59e0b', 'pcb', 0.9);
+    addPolyline([[-32,10.0,3.72],[-27.5,6.5,3.72],[-27.5,1.96,3.72],[-15.5,1.96,3.72]], 0.48, '#ef4444', 'pcb', 0.95);
+    addPulseDots([[-52.5,-2.54,3.85],[-39,2.5,3.85],[-28,6.5,3.85],[-15.5,7.04,3.85]], 0.65, 2, '#fde047', 1.0, 'pcb');
+
+    // --- 3. Aluminum TO-220 Heatsink + M3 Screw (hanging off PCB back edge) ---
+    const hy0 = 15.6 + dyHS, hz0 = 6.2 + dzHS;
+    addBox(-42.0, hy0, hz0, -22.0, hy0 + 2.2, hz0 + 20.0, '#94a3b8', '#e2e8f0', 'heatsink'); // base plate
+    for (let i = 0; i < 5; i++) {
+      const fx = -42.0 + i * 4.55;
+      addBox(fx, hy0 + 2.2, hz0, fx + 1.8, hy0 + 12.2, hz0 + 20.0, '#cbd5e1', '#64748b', 'heatsink'); // cooling fins
+    }
+    // M3 screw head clamping through Q1 tab into heatsink
+    addBox(-34.2, hy0 - 6.4 - dyHS * 0.25, hz0 + 11.4, -29.8, hy0 - 4.8 - dyHS * 0.25, hz0 + 15.8, '#e2e8f0', '#475569', 'heatsink');
+    addPolyline([[-32.0, hy0 - 4.8 - dyHS * 0.25, hz0 + 13.6], [-32.0, hy0 + 2.6, hz0 + 13.6]], 1.15, '#94a3b8', 'heatsink');
+
+    // --- 4. Hollow PVC Tube (Ø50 x 100mm) ---
+    addCylinder(coilX, coilY, 0, 100, 25.0, 28, '#cbd5e1', 'pvc', 0.96, false, 22.8);
+
+    // --- 5. Secondary Coil (Ø0.20mm enameled copper, ~80m, 450-500 turns) ---
+    const secZ0 = 4 + dzSec, secZ1 = 96 + dzSec;
+    addCylinder(coilX, coilY, secZ0, secZ1, 25.35, 28, '#b45309', 'secondary', 0.98, false, 0);
+    // Fine horizontal winding turn striations
+    const turnLines = 38;
+    for (let i = 0; i <= turnLines; i++) {
+      const z = secZ0 + (i / turnLines) * (secZ1 - secZ0);
+      const pts = [];
+      for (let s = 0; s <= 24; s++) {
+        const a = (s / 24) * Math.PI * 2;
+        pts.push([coilX + 25.55 * Math.cos(a), coilY + 25.55 * Math.sin(a), z]);
+      }
+      addPolyline(pts, 0.22, i % 4 === 0 ? '#fbbf24' : '#d97706', 'secondary', 0.72, -0.4);
+    }
+    // Fine bottom feedback lead -> PAD3.1 (-15.5, -2.46, 3.6)
+    const secBotLead = bezierCurve(
+      [coilX - 25.4, -3.5, secZ0],
+      [coilX - 38, -4.5, secZ0 * 0.65 + 2.5],
+      [2, -3.2, 5.2],
+      [-15.5, -2.46, 3.9], 20
+    );
+    addPolyline(secBotLead, 0.42, '#fbbf24', 'secondary');
+    addPulseDots(secBotLead, 0.9, 2, '#fef08a', 0.95, 'secondary');
+    // Fine top lead -> top load ball
+    const secTopLead = [
+      [coilX - 18, -17, secZ1],
+      [coilX - 8, -9, secZ1 + 3.2 + (dzTop - dzSec) * 0.4],
+      [coilX - 3, -2, 102 + dzTop]
+    ];
+    addPolyline(secTopLead, 0.42, '#fbbf24', 'secondary');
+
+    // --- 6. Primary Coil (Ø0.8-1.0mm thick wire, 4.5 turns, inner Ø58mm = 4mm air gap!) ---
+    const priR = 29.5;
+    const priZ0 = 8 + dzPri, priH = 20;
+    const priPts = [];
+    const priSteps = 108;
+    const priTurns = 4.5;
+    for (let i = 0; i <= priSteps; i++) {
+      const f = i / priSteps;
+      const ang = Math.PI + f * priTurns * Math.PI * 2; // starts facing PCB (-X)
+      priPts.push([
+        coilX + priR * Math.cos(ang) + dxPri,
+        coilY + priR * Math.sin(ang),
+        priZ0 + f * priH
+      ]);
+    }
+    // Lead 1: bottom exit -> PAD2.1 (-15.5, +7.04, 3.6)
+    const priLead1 = bezierCurve(
+      priPts[0],
+      [coilX - 40 + dxPri * 0.6, 8.5, priZ0],
+      [2, 8.5, 6.2],
+      [-15.5, 7.04, 3.9], 16
+    );
+    // Lead 2: top exit -> PAD2.2 (-15.5, +1.96, 3.6)
+    const priLead2 = bezierCurve(
+      priPts[priPts.length - 1],
+      [coilX - 42 + dxPri * 0.6, 2.5, priZ0 + priH - 3],
+      [3, 2.2, 7.0],
+      [-15.5, 1.96, 3.9], 16
+    );
+    addPolyline(priPts, 0.92, '#fb923c', 'primary', 1, -0.8);
+    addPolyline(priLead1, 0.88, '#fb923c', 'primary');
+    addPolyline(priLead2, 0.88, '#f97316', 'primary');
+    const priAll = priLead1.slice().reverse().concat(priPts, priLead2);
+    addPulseDots(priAll, 0.55, 6, '#38bdf8', 1.35, 'primary');
+
+    // --- 7. Top Load (Ø40mm ping-pong ball wrapped in aluminum foil + cardboard cap!) ---
+    addCylinder(coilX, coilY, 100 + dzTop, 102.2 + dzTop, 25.6, 24, '#d6d3d1', 'topload', 0.95, true); // cap disc
+    const ballZ = 122 + dzTop;
+    addSphereBillboard(coilX, coilY, ballZ, 20.0, 'topload', (px, py, rad, al) => {
+      // Soft violet corona when powered ON
+      if (state.powerOn) {
+        const pulse = 0.86 + 0.14 * Math.sin(state.t * 7.5);
+        const cg = ctx.createRadialGradient(px, py, rad * 0.82, px, py, rad * 2.15 * pulse);
+        cg.addColorStop(0, shadeColor('#c4b5fd', 1, al * 0.55));
+        cg.addColorStop(0.4, shadeColor('#818cf8', 1, al * 0.25));
+        cg.addColorStop(1, 'rgba(129,140,248,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(px, py, rad * 2.15 * pulse, 0, Math.PI * 2); ctx.fill();
+
+        // Delicate mini corona streamers
+        ctx.save();
+        ctx.strokeStyle = shadeColor('#ddd6fe', 1, al * 0.72);
+        ctx.lineWidth = 1.4;
+        for (let k = 0; k < 5; k++) {
+          const baseAng = -Math.PI * 0.95 + k * 0.52 + Math.sin(state.t * 5 + k * 2.1) * 0.16;
+          ctx.beginPath();
+          let sx = px + Math.cos(baseAng) * rad * 0.96;
+          let sy = py + Math.sin(baseAng) * rad * 0.96;
+          ctx.moveTo(sx, sy);
+          for (let s = 1; s <= 4; s++) {
+            const rr = rad * (0.96 + s * 0.22 * pulse);
+            const jitter = Math.sin(state.t * 14 + k * 3 + s * 2.7) * 0.11;
+            ctx.lineTo(px + Math.cos(baseAng + jitter) * rr, py + Math.sin(baseAng + jitter) * rr);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // Foil-wrapped sphere metallic shading
+      const g = ctx.createRadialGradient(px - rad * 0.34, py - rad * 0.35, rad * 0.08, px, py, rad);
+      g.addColorStop(0, shadeColor('#ffffff', 1, al));
+      g.addColorStop(0.32, shadeColor('#e2e8f0', 1, al));
+      g.addColorStop(0.68, shadeColor('#94a3b8', 1, al));
+      g.addColorStop(1, shadeColor('#334155', 1, al));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = shadeColor('#cbd5e1', 1, al * 0.65);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // Subtle crinkled foil highlight facets
+      ctx.strokeStyle = shadeColor('#ffffff', 1, al * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(px - rad * 0.55, py + rad * 0.05);
+      ctx.lineTo(px - rad * 0.12, py - rad * 0.28);
+      ctx.lineTo(px + rad * 0.42, py - rad * 0.08);
+      ctx.moveTo(px - rad * 0.2, py + rad * 0.52);
+      ctx.lineTo(px + rad * 0.32, py + rad * 0.28);
+      ctx.stroke();
+    });
+
+    // --- Animated magnetic coupling field rings + wireless neon bulb when powerOn ---
+    if (state.powerOn) {
+      for (let k = 0; k < 3; k++) {
+        const prog = (state.t * 0.55 + k / 3) % 1;
+        const z = 14 + prog * 96;
+        const r = 34 + prog * 18;
+        const al = Math.sin(prog * Math.PI) * 0.42;
+        const pts = [];
+        for (let s = 0; s <= 32; s++) {
+          const a = (s / 32) * Math.PI * 2;
+          pts.push([coilX + r * Math.cos(a), coilY + r * Math.sin(a), z]);
+        }
+        addPolyline(pts, 0.38, '#38bdf8', 'bg', al);
+      }
+      // Small wireless neon/fluorescent indicator bulb hovering nearby
+      const bx = coilX + 49, by = -4, bz = 112 + dzTop * 0.5;
+      addSphereBillboard(bx, by, bz, 6.5, 'bg', (px, py, rad, al) => {
+        const w = rad * 1.15, h = rad * 3.8;
+        const g = ctx.createRadialGradient(px, py, 0, px, py, h * 0.9);
+        g.addColorStop(0, shadeColor('#fff7ed', 1, al * 0.95));
+        g.addColorStop(0.35, shadeColor('#fb923c', 1, al * 0.52));
+        g.addColorStop(1, 'rgba(251,146,60,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, h * 0.9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = shadeColor('#ffedd5', 1, al * 0.92);
+        ctx.strokeStyle = shadeColor('#fdba74', 1, al);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(px - w * 0.5, py - h * 0.5, w, h, w * 0.5);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = shadeColor('#94a3b8', 1, al);
+        ctx.fillRect(px - w * 0.38, py + h * 0.45, w * 0.76, h * 0.22);
+      });
+    }
+
+    // Depth sort back-to-front
+    prims.sort((a, b) => b.d - a.d);
+
+    for (let i = 0; i < prims.length; i++) {
+      const p = prims[i];
+      if (p.type === 'poly') {
+        ctx.beginPath();
+        ctx.moveTo(p.pr[0].x, p.pr[0].y);
+        for (let j = 1; j < p.pr.length; j++) ctx.lineTo(p.pr[j].x, p.pr[j].y);
+        ctx.closePath();
+        ctx.fillStyle = p.fill;
+        ctx.fill();
+        if (p.stroke) {
+          ctx.strokeStyle = p.stroke;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+        }
+      } else if (p.type === 'seg') {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.w;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.ax, p.ay);
+        ctx.lineTo(p.bx, p.by);
+        ctx.stroke();
+      } else if (p.type === 'custom') {
+        p.draw();
+      }
+    }
+
+    // Dimension guides
+    if (state.showDims) {
+      const dimLine = (p1, p2, label, col = '#34d399', ox = 0, oy = 0) => {
+        const a = project(p1[0], p1[1], p1[2]);
+        const b = project(p2[0], p2[1], p2[2]);
+        if (!a || !b) return;
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(a.x, a.y, 2.6, 0, Math.PI * 2); ctx.arc(b.x, b.y, 2.6, 0, Math.PI * 2); ctx.fill();
+        const mx = (a.x + b.x) * 0.5 + ox, my = (a.y + b.y) * 0.5 + oy;
+        if (ox !== 0 || oy !== 0) {
+          ctx.strokeStyle = shadeColor(col, 1, 0.55);
+          ctx.lineWidth = 0.9;
+          ctx.beginPath(); ctx.moveTo((a.x + b.x) * 0.5, (a.y + b.y) * 0.5); ctx.lineTo(mx, my); ctx.stroke();
+        }
+        ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+        const tw = ctx.measureText(label).width;
+        ctx.fillStyle = 'rgba(8,13,26,0.88)';
+        ctx.strokeStyle = shadeColor(col, 1, 0.45);
+        ctx.beginPath(); ctx.roundRect(mx - tw / 2 - 5, my - 9, tw + 10, 18, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, mx, my);
+        ctx.restore();
+      };
+      dimLine([-58, -24, 3], [-10, -24, 3], '48 mm', '#34d399', 0, 4);
+      dimLine([-63, -17, 3], [-63, 17, 3], '34 mm', '#34d399', -10, 0);
+      dimLine([coilX + 44, 0, 0], [coilX + 44, 0, 100], '高 100 mm', '#cbd5e1', 8, 0);
+      dimLine([coilX - 25, -34, 2], [coilX + 25, -34, 2], '外径 Ø50 mm', '#cbd5e1', 0, 14);
+      dimLine([coilX - 29.5 + dxPri, 0, 22 + dzPri], [coilX - 25.0, 0, 22 + dzPri], '间隙 3–5 mm', '#fb923c', -34, 4);
+    }
+
+    // Callout Labels
+    if (state.showLabels) {
+      const labels = [
+        { id: 'pd',        x: -88 + dxPD, y: 0,  z: 10,          ox: -20,  oy: -44, text: '① USB-C PD 12V 诱骗头', col: '#38bdf8' },
+        { id: 'pcb',       x: -34,        y: -17, z: 3,          ox: -14,  oy: 44,  text: 'PCB 驱动板 (48×34mm)', col: '#34d399' },
+        { id: 'heatsink',  x: -32,        y: 21 + dyHS, z: 26 + dzHS, ox: -54, oy: -38, text: '⑤ 铝散热片 (⚠ DRAIN带电)', col: '#f87171' },
+        { id: 'pvc',       x: coilX + 20, y: 12, z: 98,          ox: 112,  oy: -10, text: '④ PVC 管骨架 Ø50×100', col: '#e2e8f0' },
+        { id: 'secondary', x: coilX - 25, y: -2, z: 64 + dzSec,  ox: -116, oy: -10, text: '② 次级 Ø0.20mm (450–500匝)', col: '#fbbf24' },
+        { id: 'primary',   x: coilX + 29 + dxPri, y: -6, z: 18 + dzPri, ox: 108, oy: 24, text: '③ 初级 Ø0.8–1.0mm (4–5匝)', col: '#fb923c' },
+        { id: 'topload',   x: coilX,      y: 0,  z: 142 + dzTop, ox: -6,   oy: -24, text: '⑥ 顶球（乒乓球包锡箔 Ø40）', col: '#f8fafc' }
+      ];
+      if (state.showPB) {
+        labels.push({ id: 'bg', x: -120 + dxPD * 1.3, y: 0, z: 14, ox: -22, oy: -34, text: '充电宝 12V 1.65A (参考)', col: '#94a3b8' });
+      }
+      if (state.powerOn) {
+        labels.push({ id: 'bg', x: coilX + 49, y: -4, z: 126 + dzTop * 0.5, ox: 42, oy: -22, text: '隔空亮小灯管', col: '#fdba74' });
+      }
+      ctx.save();
+      ctx.font = '600 11.5px "Microsoft YaHei", sans-serif';
+      labels.forEach(lb => {
+        const p = project(lb.x, lb.y, lb.z);
+        if (!p) return;
+        const dim = selectedId && lb.id !== selectedId;
+        const al = dim ? 0.22 : 0.96;
+        const lx = p.x + lb.ox, ly = p.y + lb.oy;
+        const tw = ctx.measureText(lb.text).width;
+        const bx = Math.max(8, Math.min(cw - tw - 20, lx - tw / 2 - 7));
+        const by = Math.max(8, Math.min(ch - 52, ly - 10));
+        ctx.strokeStyle = shadeColor(lb.col, 1, al * 0.72);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx + tw / 2 + 7, by + 10); ctx.stroke();
+        ctx.fillStyle = shadeColor(lb.col, 1, al);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(8,13,26,${(0.86 * al).toFixed(2)})`;
+        ctx.strokeStyle = shadeColor(lb.col, 1, al * 0.55);
+        ctx.beginPath(); ctx.roundRect(bx, by, tw + 14, 21, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = shadeColor(lb.col, 1, al);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(lb.text, bx + 7, by + 10.5);
+      });
+      ctx.restore();
+    }
+  }
+
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    state.t += dt;
+
+    // Smooth camera lerp
+    const k = Math.min(1, dt * 8.5);
+    state.yaw += (state.tyaw - state.yaw) * k;
+    state.pitch += (state.tpitch - state.pitch) * k;
+    state.dist += (state.tdist - state.dist) * k;
+    state.tx += (state.ttx - state.tx) * k;
+    state.ty += (state.tty - state.ty) * k;
+    state.tz += (state.ttz - state.tz) * k;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+
+    updateCamBasis();
+    drawGridFloor();
+    buildScene();
+
+    requestAnimationFrame(frame);
+  }
+
+  renderPartList();
+  renderInspector();
+  renderCards();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
