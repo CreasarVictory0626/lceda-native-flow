@@ -301,6 +301,7 @@ def cmd_bom_split(args: argparse.Namespace) -> int:
         guide_3d_href=args.guide_3d,
         pcb_img_href=args.pcb_img,
         offboard_notes=offboard or None,
+        include_buy_links=args.buy_links,
     )
     out_obj = {k: v for k, v in res.items() if k != "split"}
     _print_summary("bom-split", out_obj) if args.summary else _print_json(out_obj)
@@ -402,7 +403,8 @@ def build_parser() -> argparse.ArgumentParser:
     s_bom.add_argument("--title", default=None)
     s_bom.add_argument("--guide-3d", default=None, help="可选：板外辅料 3D 图解网页相对链接")
     s_bom.add_argument("--pcb-img", default=None, help="可选：原生 PCB 渲染图相对链接")
-    s_bom.add_argument("--offboard", action="append", default=[], help="可选：板外辅料说明（可重复传入）")
+    s_bom.add_argument("--offboard", action="append", default=[], help="可选：板外辅料说明（支持 '描述|淘宝搜索词|DIY提示' 格式，可重复传入）")
+    s_bom.add_argument("--buy-links", action="store_true", help="可选：为需采购件及板外辅料生成官方淘宝搜索页超链接（s.taobao.com/search?q=...，禁编造单品 ID）")
     s_bom.add_argument("--summary", action="store_true", help="输出简洁人类可读摘要（默认输出 JSON）")
     s_bom.set_defaults(func=cmd_bom_split)
 

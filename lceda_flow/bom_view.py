@@ -14,6 +14,7 @@ import concurrent.futures
 import html
 import json
 import re
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,12 @@ from .lcsc_gate import fetch_lcsc_detail
 
 DEFAULT_USD_TO_CNY = 7.2
 _BOX_ROLE_RE = re.compile(r"\[盒\s*([A-Za-z0-9\-]+)\]")
+
+
+def taobao_search_url(query: str) -> str:
+    """Build a deterministic Taobao search URL (never fabricate item IDs)."""
+    q = (query or "").strip()
+    return "https://s.taobao.com/search?q=" + urllib.parse.quote(q)
 
 
 def load_inventory_map(path: str | Path | None) -> dict[str, dict[str, Any]]:
@@ -253,6 +260,7 @@ def render_bom_split_html(
     pcb_img_href: str | None = None,
     source_mode: str = "cache",
     offboard_notes: list[str] | None = None,
+    include_buy_links: bool = False,
 ) -> str:
     """Render a zero-CDN, single-file interactive BOM split HTML page."""
     proj = str(split_data.get("project_name") or "project")
@@ -278,6 +286,10 @@ def render_bom_split_html(
                 )
             else:
                 price_cell = "<span class='muted'>以立创结算页为准</span>"
+            if include_buy_links:
+                q_parts = [r.get("model") or r["lcsc"], r.get("package") or ""]
+                tb_url = html.escape(taobao_search_url(" ".join(x for x in q_parts if x)))
+                price_cell += f"<div><a class='tb-link' href='{tb_url}' target='_blank' rel='noopener noreferrer'>淘宝搜散买 ↗</a></div>"
             extra = f"<td class='num mono'>{r['qty']}</td><td class='num mono'>{moq_s}</td><td>{price_cell}</td>"
         elif kind == "owned":
             box = html.escape(r.get("box") or "已有库存")
@@ -313,8 +325,26 @@ def render_bom_split_html(
 
     offboard_html = ""
     if offboard_notes:
-        items = "".join(f"<li>{html.escape(x)}</li>" for x in offboard_notes)
-        offboard_html = f'<section class="card"><h2>三、板外辅料 / 机械与线束提示（现成有就不用买）</h2><ul class="off-list">{items}</ul></section>'
+        items_li: list[str] = []
+        for raw_note in offboard_notes:
+            # Support optional "label|taobao_query|diy_tip" pipe syntax, or plain text note
+            parts = [s.strip() for s in str(raw_note).split("|")]
+            if len(parts) >= 2 and include_buy_links and parts[1]:
+                lbl = html.escape(parts[0])
+                tb_q = parts[1]
+                tb_url = html.escape(taobao_search_url(tb_q))
+                diy = f" <span class='muted'>· DIY：{html.escape(parts[2])}</span>" if len(parts) >= 3 and parts[2] else ""
+                items_li.append(
+                    f"<li>{lbl} <a class='tb-link' href='{tb_url}' target='_blank' rel='noopener noreferrer'>淘宝搜「{html.escape(tb_q)}」↗</a>{diy}</li>"
+                )
+            else:
+                items_li.append(f"<li>{html.escape(' · '.join(p for p in parts if p))}</li>")
+        offboard_html = (
+            '<section class="card"><h2>三、板外辅料 / 线材与 DIY 替代提示（现成有就不用买）</h2>'
+            f'<ul class="off-list">{"".join(items_li)}</ul>'
+            + ('<div class="note">链接均为官方搜索页（<code>s.taobao.com/search?q=</code>），不编造易失效的单品 ID；打开前无需外部脚本加载，页面本身仍可完全离线浏览。</div>' if include_buy_links else '')
+            + '</section>'
+        )
 
     links_html = ""
     link_btns = []
@@ -405,6 +435,8 @@ code.cid {{ background: rgba(56,189,248,0.12); color: var(--blue); padding: 2px 
 .stk-oos {{ background: rgba(239,68,68,0.18); color: #f87171; }}
 .stk-unk {{ background: rgba(148,163,184,0.16); color: var(--muted); }}
 .box-pill {{ display: inline-block; background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.35); padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700; }}
+.tb-link {{ display: inline-block; margin-top: 3px; font-size: 11.2px; font-weight: 600; color: #fb923c; text-decoration: none; border: 1px solid rgba(251,146,60,0.4); padding: 1px 6px; border-radius: 5px; background: rgba(251,146,60,0.1); }}
+.tb-link:hover {{ background: rgba(251,146,60,0.22); }}
 .muted {{ color: var(--muted); font-size: 11.5px; }}
 .empty {{ text-align: center; padding: 18px; }}
 .off-list {{ margin: 0; padding-left: 20px; font-size: 13px; }}
@@ -510,6 +542,7 @@ def generate_bom_split_report(
     guide_3d_href: str | None = None,
     pcb_img_href: str | None = None,
     offboard_notes: list[str] | None = None,
+    include_buy_links: bool = False,
     usd_to_cny: float = DEFAULT_USD_TO_CNY,
 ) -> dict[str, Any]:
     inv = load_inventory_map(inventory_path)
@@ -524,6 +557,7 @@ def generate_bom_split_report(
         pcb_img_href=pcb_img_href,
         source_mode=source_mode,
         offboard_notes=offboard_notes,
+        include_buy_links=include_buy_links,
     )
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)

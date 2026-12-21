@@ -335,6 +335,36 @@ class TestUiReportAndCli(unittest.TestCase):
             self.assertEqual(split["totals"]["owned_qty"], 7)  # C1-C4 (4) + D1-D3 (3)
             self.assertEqual(split["totals"]["excluded_qty"], 3)  # PAD1-3
 
+            # With --buy-links: must emit encoded official s.taobao.com search URLs only, never item.taobao.com
+            out_links = Path(td) / "bom_split_links.html"
+            out_buf2 = io.StringIO()
+            old_stdout = sys.stdout
+            try:
+                sys.stdout = out_buf2
+                rc2 = cli.main(
+                    [
+                        "bom-split",
+                        str(spec_path),
+                        "--inventory",
+                        str(inv_path),
+                        "--cache",
+                        str(cache_path),
+                        "--offline",
+                        "--buy-links",
+                        "--offboard",
+                        "初级线 Ø0.8–1.0mm|20AWG 硅胶线 红黑 1米|废网线2-3股并拧可用",
+                        "--out",
+                        str(out_links),
+                    ]
+                )
+            finally:
+                sys.stdout = old_stdout
+            self.assertEqual(rc2, 0)
+            ltxt = out_links.read_text(encoding="utf-8")
+            self.assertIn("https://s.taobao.com/search?q=", ltxt)
+            self.assertNotIn("item.taobao.com", ltxt)
+            self.assertIn("废网线2-3股并拧可用", ltxt)
+
 
 if __name__ == "__main__":
     unittest.main()

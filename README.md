@@ -172,7 +172,7 @@ python3 -m lceda_flow.cli agent \
 | `lceda-flow patch <spec> --snapshot <snap> --reroute-nets <N1,N2> --out <dir>` | 冻结未受影响走线与过孔，仅局部重布指定网络 |
 | `lceda-flow audit <spec> --project-dir <dir>` | 独立执行 Gerber / `.DRL` 禁孔区 / BOM / DRC 四联检 |
 | `lceda-flow report --summary-json <SUMMARY.json> --out <report.html>` | 生成单文件 HTML 验收报告 |
-| `lceda-flow bom-split <spec> [--inventory <inv.json>] --out <bom.html>` | 生成 **已有库存复用（盒位 ¥0） vs 需采购（实时现货/MOQ）** 双栏 BOM 对照 HTML |
+| `lceda-flow bom-split <spec> [--inventory <inv.json>] [--buy-links] --out <bom.html>` | 生成 **已有库存复用（盒位 ¥0） vs 需采购（实时现货/MOQ）** 双栏 BOM 对照 HTML（加 `--buy-links` 附官方淘宝搜索页与 DIY 辅料提示） |
 | `lceda-flow agent --prompt "..." --out-spec <spec> [--build-out <dir>]` | 大模型生成并自修复 `board_spec.json`，可选一键真机构建 |
 | `lceda-flow-mcp` | 启动纯标准库 MCP `stdio` 服务（等效 `python3 -m lceda_flow.mcp_server`） |
 

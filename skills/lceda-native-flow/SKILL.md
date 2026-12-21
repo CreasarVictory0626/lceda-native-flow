@@ -20,5 +20,6 @@ description: >-
    （自动锁死未受影响网络走线与过孔，避免全盘推倒重布。）
 5. **验收与交付**：确认 `ACCEPTANCE_REPORT.md` 显示 **冷启动 `sch_Drc` 与 `pcb_Drc` 均为 0 错误 / 0 警告 / 0 飞线**、Gerber 图层非空、禁孔区 `.DRL` 钻孔数 `== 0`、BOM 剔除 `TP*` 且全量实时有货。
 6. **双栏 BOM 盘点与 3D 装配展示网页**（交付给使用者/评委时必做）：
-   - 运行 `python3 -m lceda_flow.cli bom-split <spec.json> --inventory <inventory.json> --cache <cache.json> --out <bom_split.html>`（去掉 `--offline` 可实时复核立创 `stockNumber`/MOQ/单价），明确拆出 **已有库存复用（盒位，¥0）**、**需独立采购 BOM（实时库存与 MOQ）** 与 **免买焊孔/测试点**；
+   - 运行 `python3 -m lceda_flow.cli bom-split <spec.json> --inventory <inventory.json> --cache <cache.json> --out <bom_split.html>`（去掉 `--offline` 可实时复核立创 `stockNumber`/MOQ/单价；加 `--buy-links` 可为低用量必买件与板外辅料附官方搜索页直达按钮），明确拆出 **已有库存复用（盒位，¥0）**、**需独立采购 BOM（实时库存与 MOQ）** 与 **免买焊孔/测试点**；
+   - **外购线材与板外辅料采购/DIY 规则**：提供 URL 编码的官方搜索页链接（如 `https://s.taobao.com/search?q=...`），**严禁编造单品 `item.taobao.com?id=...` 链接**；明确区分「建议直接买（含实算长度/克重与省心选型，如 `QA-1` 直焊漆包线、`20AWG` 硅胶线）」与「推荐自己整（¥0，附具体 DIY 步骤与安全/禁用材料避坑）」，并为有 `MOQ` 的少量必买芯片附散买搜索备选。
    - 若项目含板外辅料（供电诱骗线、绕线、散热片、PVC 骨架、外壳等），同步产出**零外部 CDN、离线 `file://` 可开的交互式 3D 装配图解 HTML**（含真实 mm 比例、爆炸拆解、点选聚焦、通电演示、焊孔接线对照表及官方手册参考文献），并把双页入口挂入 `docs/showcase.html` 与 `README.md`。
