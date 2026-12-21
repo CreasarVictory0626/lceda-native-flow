@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0",
+  "project_name": "Case4_Tesla_Coil_Eco",
+  "description": "实战案例 4 降本手焊版：12V 1.65A 充电宝特斯拉线圈（仅需采购 2 种插件：IRF540NPBF + 1N4742A；其余阻容/LED/防反接/负钳位 100% 复用桌面元件盒；J1/J2/J3 用 5.08mm 镀金焊孔直焊飞线免买端子）",
+  "board": {
+    "width_mm": 48.0,
+    "height_mm": 34.0,
+    "corner_radius_mm": 1.6,
+    "layers": 2,
+    "copper_pours": [
+      {"net": "GND", "layer": 2, "margin_mm": 0.45, "name": "GND_BOT"}
+    ],
+    "silkscreen": [
+      {"text": "TESLA ECO 12V", "x_mm": 24.0, "y_mm": 3.4, "layer": 3, "size_mil": 38},
+      {"text": "WIRE:+/-", "x_mm": 6.0, "y_mm": 25.5, "layer": 3, "size_mil": 26},
+      {"text": "PRI", "x_mm": 42.0, "y_mm": 28.5, "layer": 3, "size_mil": 28},
+      {"text": "SEC", "x_mm": 42.0, "y_mm": 5.8, "layer": 3, "size_mil": 28},
+      {"text": "Q1 TAB=DRAIN", "x_mm": 26.0, "y_mm": 31.5, "layer": 3, "size_mil": 24}
+    ]
+  },
+  "design_rules": {
+    "default_track_width_mm": 0.25,
+    "default_clearance_mm": 0.22,
+    "via_diameter_mm": 0.65,
+    "via_drill_mm": 0.30,
+    "min_board_edge_mm": 0.45,
+    "netclasses": {
+      "PWR_HIGH": {
+        "nets": ["VIN_RAW", "+12V", "DRAIN"],
+        "track_width_mm": 0.50,
+        "clearance_mm": 0.24
+      },
+      "GATE_FB": {
+        "nets": ["SEC_BOT", "GATE"],
+        "track_width_mm": 0.25,
+        "clearance_mm": 0.24
+      }
+    }
+  },
+  "power_ports": ["+12V", "VIN_RAW"],
+  "ground_ports": ["GND"],
+  "routing": {
+    "grid_mm": 0.25,
+    "max_iterations": 30,
+    "skip_pour_nets": []
+  },
+  "audit": {
+    "max_bom_excluded_prefixes": ["TP", "PAD"],
+    "expect_zero_drills_in_keepouts": true,
+    "require_drill": true
+  },
+  "components": [
+    {
+      "ref": "PAD1",
+      "lcsc": "C8465",
+      "role": "[免买/直焊导线] 12V 输入焊孔 (1=+, 2=GND, 兼容 5.08mm 端子)",
+      "min_stock": 5,
+      "bom": false,
+      "sch": {"x": 180, "y": 500, "rot": 0},
+      "pcb": {"x_mm": 5.5, "y_mm": 17.0, "layer": 1, "rot": 90},
+      "pins": {"1": "VIN_RAW", "2": "GND"}
+    },
+    {
+      "ref": "D1",
+      "lcsc": "C22624",
+      "role": "[盒 5-2] 并联防反接肖特基 #1 B5819WS (40V 1A, 1=K,2=A)",
+      "expected_keywords": ["B5819WS"],
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 360, "y": 530, "rot": 180},
+      "pcb": {"x_mm": 13.0, "y_mm": 19.5, "layer": 1, "rot": 0},
+      "pins": {"2": "VIN_RAW", "1": "+12V"}
+    },
+    {
+      "ref": "D2",
+      "lcsc": "C22624",
+      "role": "[盒 5-2] 并联防反接肖特基 #2 B5819WS (合起来 2A)",
+      "expected_keywords": ["B5819WS"],
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 360, "y": 440, "rot": 180},
+      "pcb": {"x_mm": 13.0, "y_mm": 14.5, "layer": 1, "rot": 0},
+      "pins": {"2": "VIN_RAW", "1": "+12V"}
+    },
+    {
+      "ref": "R4",
+      "lcsc": "C25900",
+      "role": "[盒 3-9] 电源指示限流 4.7kΩ 0402",
+      "expected_value": "4.7kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 180, "y": 300, "rot": 0},
+      "pcb": {"x_mm": 12.5, "y_mm": 26.5, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "LED_A"}
+    },
+    {
+      "ref": "LED1",
+      "lcsc": "C22355736",
+      "role": "[盒 4-1] 蓝色电源灯 XL-1005UBC (1=K,2=A)",
+      "expected_keywords": ["LED", "BLUE"],
+      "min_stock": 50,
+      "bom": true,
+      "sch": {"x": 360, "y": 300, "rot": 0},
+      "pcb": {"x_mm": 17.5, "y_mm": 26.5, "layer": 1, "rot": 0},
+      "pins": {"1": "GND", "2": "LED_A"}
+    },
+    {
+      "ref": "C1",
+      "lcsc": "C602037",
+      "role": "[盒 4-4] 低 ESR 陶瓷储能 #1 22uF/25V 0805",
+      "expected_value": "22uF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 540, "y": 500, "rot": 0},
+      "pcb": {"x_mm": 19.0, "y_mm": 19.5, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C2",
+      "lcsc": "C602037",
+      "role": "[盒 4-4] 低 ESR 陶瓷储能 #2 22uF/25V 0805",
+      "expected_value": "22uF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 660, "y": 500, "rot": 0},
+      "pcb": {"x_mm": 19.0, "y_mm": 15.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C3",
+      "lcsc": "C602037",
+      "role": "[盒 4-4] 低 ESR 陶瓷储能 #3 22uF/25V 0805",
+      "expected_value": "22uF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 780, "y": 500, "rot": 0},
+      "pcb": {"x_mm": 19.0, "y_mm": 10.5, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C4",
+      "lcsc": "C602037",
+      "role": "[盒 4-4] 低 ESR 陶瓷储能 #4 22uF/25V 0805 (合计 88uF)",
+      "expected_value": "22uF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 900, "y": 500, "rot": 0},
+      "pcb": {"x_mm": 24.5, "y_mm": 10.5, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C5",
+      "lcsc": "C1322383",
+      "role": "[盒 4-6] 射频高频旁路 #1 220nF/250V 1206",
+      "expected_value": "220nF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 1020, "y": 500, "rot": 0},
+      "pcb": {"x_mm": 25.0, "y_mm": 20.5, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C6",
+      "lcsc": "C1322383",
+      "role": "[盒 4-6] 射频高频旁路 #2 220nF/250V 1206",
+      "expected_value": "220nF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 1140, "y": 500, "rot": 0},
+      "pcb": {"x_mm": 25.0, "y_mm": 16.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "C7",
+      "lcsc": "C710458",
+      "role": "[盒 4-10] 局部射频去耦 100nF/250V 0805",
+      "expected_value": "100nF",
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 1260, "y": 500, "rot": 0},
+      "pcb": {"x_mm": 30.0, "y_mm": 18.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "GND"}
+    },
+    {
+      "ref": "Q1",
+      "lcsc": "C2566",
+      "role": "[必买 #1] 主谐振开关管 IRF540NPBF (100V 33A TO-220AB)",
+      "expected_keywords": ["IRF540N"],
+      "min_stock": 5,
+      "bom": true,
+      "sch": {"x": 1060, "y": 240, "rot": 0},
+      "pcb": {"x_mm": 26.0, "y_mm": 27.0, "layer": 1, "rot": 0},
+      "pins": {"1": "GATE", "2": "DRAIN", "3": "GND"}
+    },
+    {
+      "ref": "PAD2",
+      "lcsc": "C8465",
+      "role": "[免买/直焊导线] 初级线圈焊孔 (1=+12V, 2=DRAIN)",
+      "min_stock": 5,
+      "bom": false,
+      "sch": {"x": 1260, "y": 240, "rot": 0},
+      "pcb": {"x_mm": 42.5, "y_mm": 21.5, "layer": 1, "rot": 270},
+      "pins": {"1": "+12V", "2": "DRAIN"}
+    },
+    {
+      "ref": "PAD3",
+      "lcsc": "C8465",
+      "role": "[免买/直焊导线] 次级底端反馈焊孔 (1=SEC_BOT, 2=GND)",
+      "min_stock": 5,
+      "bom": false,
+      "sch": {"x": 520, "y": 220, "rot": 0},
+      "pcb": {"x_mm": 42.5, "y_mm": 12.0, "layer": 1, "rot": 270},
+      "pins": {"1": "SEC_BOT", "2": "GND"}
+    },
+    {
+      "ref": "R1",
+      "lcsc": "C43676",
+      "role": "[盒 2-7] 自激起振上偏置 36kΩ 0402",
+      "expected_value": "36kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 660, "y": 270, "rot": 0},
+      "pcb": {"x_mm": 30.5, "y_mm": 13.0, "layer": 1, "rot": 0},
+      "pins": {"1": "+12V", "2": "SEC_BOT"}
+    },
+    {
+      "ref": "R2",
+      "lcsc": "C25744",
+      "role": "[盒 3-6] 栅极偏置下拉 10kΩ 0402",
+      "expected_value": "10kΩ",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 660, "y": 170, "rot": 0},
+      "pcb": {"x_mm": 30.5, "y_mm": 8.5, "layer": 1, "rot": 0},
+      "pins": {"1": "SEC_BOT", "2": "GND"}
+    },
+    {
+      "ref": "D3",
+      "lcsc": "C22624",
+      "role": "[盒 5-2] 负向反馈钳位 B5819WS (1=K,2=A)",
+      "expected_keywords": ["B5819WS"],
+      "min_stock": 20,
+      "bom": true,
+      "sch": {"x": 800, "y": 170, "rot": 90},
+      "pcb": {"x_mm": 35.5, "y_mm": 8.5, "layer": 1, "rot": 0},
+      "pins": {"1": "SEC_BOT", "2": "GND"}
+    },
+    {
+      "ref": "R3",
+      "lcsc": "C25076",
+      "role": "[盒 1-1] 栅极阻尼限流 100Ω 0402",
+      "expected_value": "100Ω",
+      "min_stock": 100,
+      "bom": true,
+      "sch": {"x": 820, "y": 260, "rot": 0},
+      "pcb": {"x_mm": 35.0, "y_mm": 13.0, "layer": 1, "rot": 0},
+      "pins": {"1": "SEC_BOT", "2": "GATE"}
+    },
+    {
+      "ref": "D4",
+      "lcsc": "C140853",
+      "role": "[必买 #2] 栅极过压稳压管 1N4742A (12V 1W DO-41 插件超好焊)",
+      "expected_keywords": ["1N4742A"],
+      "min_stock": 5,
+      "bom": true,
+      "sch": {"x": 940, "y": 170, "rot": 90},
+      "pcb": {"x_mm": 35.5, "y_mm": 19.5, "layer": 1, "rot": 90},
+      "pins": {"1": "GATE", "2": "GND"}
+    }
+  ]
+}
