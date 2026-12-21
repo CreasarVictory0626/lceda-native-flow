@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Case5 平面蚊香盘千鸟特斯拉线圈 · 3D 双板叠层与手办引弧图解</title>
+<style>
+  :root {
+    --bg: #050712; --panel: #0c1222; --card: #111a2e; --hover: #17233f;
+    --border: rgba(148,163,184,0.16); --text: #e2e8f0; --dim: #94a3b8; --muted: #64748b;
+    --arc: #a78bfa; --gold: #eab308; --cyan: #38bdf8; --emerald: #10b981; --danger: #ef4444;
+    --r: 14px; --shadow: 0 22px 55px rgba(0,0,0,0.6);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 55% 8%, rgba(124,58,237,0.2) 0%, transparent 42%),
+                radial-gradient(circle at 12% 0%, rgba(234,179,8,0.09) 0%, transparent 36%),
+                #050712;
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.6;
+  }
+  a { color: #c4b5fd; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.2);
+    padding: 1px 6px; border-radius: 5px; font-size: 0.87em; color: #fde68a;
+  }
+  .wrap { max-width: 1460px; margin: 0 auto; padding: 20px 24px 64px; }
+  header.hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .eyebrow {
+    display: inline-flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 700;
+    color: #fde68a; background: rgba(234,179,8,0.15); border: 1px solid rgba(234,179,8,0.42);
+    padding: 4px 11px; border-radius: 999px; margin-bottom: 8px;
+  }
+  header h1 { margin: 0 0 6px; font-size: clamp(22px, 2.7vw, 31px); color: #f8fafc; }
+  header p { margin: 0; font-size: 13.5px; color: var(--dim); max-width: 820px; }
+  .cta {
+    display: inline-flex; gap: 6px; align-items: center; padding: 7px 12px; border-radius: 9px;
+    font-size: 12.2px; font-weight: 600; background: var(--card); border: 1px solid var(--border); color: #f1f5f9;
+  }
+  .cta.pri { background: #7c3aed; border-color: #a78bfa; color: #fff; }
+  .cta:hover { filter: brightness(1.12); text-decoration: none; }
+  .studio { display: grid; grid-template-columns: minmax(0,1fr) 390px; gap: 16px; margin-bottom: 30px; }
+  @media (max-width: 1120px) { .studio { grid-template-columns: 1fr; } }
+  .viewport {
+    background: radial-gradient(circle at 50% 42%, #181a38 0%, #090c1c 62%, #04060e 100%);
+    border: 1px solid rgba(167,139,250,0.28); border-radius: var(--r);
+    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 690px;
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 14px; background: rgba(6,9,20,0.88); border-bottom: 1px solid var(--border);
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.ctrl {
+    appearance: none; background: rgba(30,41,59,0.8); color: #cbd5e1;
+    border: 1px solid rgba(148,163,184,0.22); border-radius: 8px; padding: 5px 10px;
+    font-size: 12px; font-family: inherit; cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  button.ctrl:hover { background: rgba(51,65,85,0.95); color: #fff; }
+  button.ctrl.active { background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: var(--emerald); }
+  button.ctrl.arc.active { background: rgba(139,92,246,0.3); color: #ede9fe; border-color: #a78bfa; box-shadow: 0 0 18px rgba(139,92,246,0.42); }
+  .sl {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.8px; color: var(--dim);
+    background: rgba(30,41,59,0.55); border: 1px solid rgba(148,163,184,0.18);
+    padding: 4px 9px; border-radius: 8px;
+  }
+  .sl input { width: 76px; accent-color: #a78bfa; cursor: pointer; }
+  .canvas-box { position: relative; flex: 1; min-height: 560px; touch-action: none; }
+  canvas#scene { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas#scene:active { cursor: grabbing; }
+  .tele { position: absolute; left: 14px; top: 12px; display: flex; flex-wrap: wrap; gap: 7px; pointer-events: none; }
+  .tp {
+    background: rgba(5,7,18,0.82); border: 1px solid rgba(167,139,250,0.32);
+    padding: 4px 10px; border-radius: 8px; font-size: 11.5px; color: #e2e8f0;
+  }
+  .tp b { color: #c4b5fd; }
+  .hud { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .hp { background: rgba(5,7,18,0.8); border: 1px solid var(--border); padding: 5px 11px; border-radius: 9px; font-size: 11.5px; color: var(--dim); }
+  .hp b { color: #f8fafc; }
+
+  .sidebar { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+  .sh { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .sh h2 { margin: 0; font-size: 14px; color: #f8fafc; }
+  .plist { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; border-bottom: 1px solid var(--border); }
+  .pi {
+    display: flex; align-items: center; gap: 9px; padding: 6px 9px; border-radius: 9px;
+    background: rgba(17,26,46,0.75); border: 1px solid transparent; cursor: pointer;
+    text-align: left; color: inherit; font-family: inherit; width: 100%;
+  }
+  .pi:hover { background: var(--hover); }
+  .pi.active { background: rgba(139,92,246,0.18); border-color: #a78bfa; }
+  .sw { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; color: #050712; flex-shrink: 0; }
+  .pm { min-width: 0; flex: 1; }
+  .pm .nm { font-size: 12.2px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pm .sb { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .insp { padding: 14px 16px; flex: 1; overflow-y: auto; }
+  .insp h3 { margin: 0 0 6px; font-size: 15px; color: #f8fafc; }
+  .insp p { margin: 0 0 9px; font-size: 12.5px; color: #cbd5e1; }
+  .tip { font-size: 12px; padding: 9px 11px; border-radius: 10px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; }
+  .tip.danger { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.42); color: #fecaca; }
+
+  section.block { margin-bottom: 28px; }
+  .sec-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 14px; }
+  .sec-h h2 { margin: 0; font-size: 19px; color: #f8fafc; }
+  .sec-h span { font-size: 12.5px; color: var(--dim); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; }
+  .card img { width: 100%; border-radius: 8px; display: block; border: 1px solid var(--border); }
+  .card figcaption { font-size: 12px; color: var(--dim); margin-top: 8px; text-align: center; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; font-size: 12.5px; color: #cbd5e1; }
+  .step > b:first-child { display: block; color: #fde68a; margin-bottom: 5px; font-size: 13.5px; }
+  section#references { background: rgba(12,18,34,0.82); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 20px; font-size: 12.4px; color: var(--dim); }
+  section#references h2 { margin: 0 0 10px; font-size: 15.5px; color: #f8fafc; }
+  section#references ol { margin: 0; padding-left: 20px; }
+  section#references li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">实战案例 5（B 方案）· 视频同款复刻 · 12V 充电宝免绕线平面蚊香盘千鸟线圈</div>
+      <h1>65×65mm 双板叠层「平面蚊香盘」+ 手办掌心千鸟引弧 3D 交互图解</h1>
+      <p>
+        复刻视频同款透明亚克力方盒结构：<b>上板 = 4 层 276 匝免绕线金色平面蚊香盘</b>（<code>L1–L3</code> 同向 CCW 次级 + <code>L4</code> 打印初级），<b>下板 = 12V NE555 双旋钮驱动板</b>（<code>PWR</code> 占空比 / <code>FREQ</code> 频率 / 同步蓝光氛围灯）。拖动 <b>PWR / FREQ</b> 滑块实时看电弧爆闪节奏！
+      </p>
+    </div>
+    <div class="grp">
+      <a class="cta pri" href="case5_planar_chidori_bom_split.html">双栏 BOM &amp; 淘宝链接 ↗</a>
+      <a class="cta" href="images/case5_planar_spiral_4l.svg">蚊香盘 4L 蓝图 ↗</a>
+      <a class="cta" href="case4_eco_3d_guide.html">对比 Case4 竖筒版</a>
+    </div>
+  </header>
+
+  <section class="studio">
+    <div class="viewport">
+      <div class="toolbar">
+        <div class="grp">
+          <button class="ctrl active" data-view="iso">等轴测 3D</button>
+          <button class="ctrl" data-view="front">正视旋钮</button>
+          <button class="ctrl" data-view="palm">掌心千鸟特写</button>
+          <button class="ctrl" data-view="coil">蚊香盘俯视</button>
+          <button class="ctrl" data-view="inside">下层驱动板</button>
+        </div>
+        <div class="grp">
+          <button class="ctrl arc active" id="btnArc">⚡ 千鸟电弧: 开</button>
+          <button class="ctrl active" id="btnFig">手办安装</button>
+          <button class="ctrl active" id="btnFoil">透视体内引线</button>
+          <button class="ctrl active" id="btnBox">透明亚克力盒</button>
+        </div>
+        <div class="grp">
+          <label class="sl" title="调节 NE555 占空比（脉冲宽度 → 弧粗与平均功率）">
+            <span>PWR</span><input type="range" id="pwrRange" min="10" max="60" value="48"><span id="pwrVal">48%</span>
+          </label>
+          <label class="sl" title="调节 NE555 爆闪频率（低频炸雷 / 高频嗡鸣）">
+            <span>FREQ</span><input type="range" id="freqRange" min="2" max="20" value="8"><span id="freqVal">8Hz</span>
+          </label>
+          <label class="sl" title="垂直拉开上层蚊香盘与下层驱动板">
+            <span>爆炸拆解</span><input type="range" id="expRange" min="0" max="100" value="0"><span id="expVal">0%</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="scene"></canvas>
+        <div class="tele" id="tele"></div>
+        <div class="hud">
+          <div class="hp"><b>操作：</b>拖拽旋转 · 滚轮缩放 · 关掉 <b>手办安装</b> 可看裸中心针炸火花（同视频 0:00）</div>
+          <div class="hp"><b>实测规模：</b>上板 276 匝 <code>L≈2.27 mH</code> · 下板仅买 3 颗料（<code>IRF540N + 1N4742A + NE555DR</code>）</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="sh">
+        <h2>叠层结构清单（点选聚焦）</h2>
+        <button class="ctrl" id="btnClear" style="padding:3px 8px;font-size:11px;">全览</button>
+      </div>
+      <div class="plist" id="plist"></div>
+      <div class="insp" id="insp"></div>
+    </aside>
+  </section>
+
+  <section class="block">
+    <div class="sec-h">
+      <h2>一、上下双板真实工程图纸（免绕线蚊香盘 + 下层驱动板）</h2>
+      <span><code>L1–L3</code> 同向 CCW 叠加磁通 · <code>L4</code> 外圈宽 1.2mm 3 匝初级</span>
+    </div>
+    <div class="grid-2">
+      <figure class="card" style="margin:0;">
+        <img src="images/case5_planar_spiral_4l.svg" alt="Case5 65x65mm 4层免绕线平面蚊香盘 PCB 图纸" />
+        <figcaption>上板（<code>65×65 mm</code>，适配嘉立创免费 4 层券）：<code>tw=0.127/sp=0.127 mm</code>，<b>276 匝 / 2.27 mH / f0≈1.11–1.26 MHz</b>，彻底免绕漆包线！</figcaption>
+      </figure>
+      <figure class="card" style="margin:0;">
+        <img src="images/case5_planar_chidori_pcb.png" alt="Case5 65x65mm 下层 NE555 脉冲驱动板 PCB 渲染图" onerror="this.alt='下层驱动板 PCB 生成后自动显示（out/cases/case5_planar_chidori_12v）';" />
+        <figcaption>下板（<code>65×65 mm</code>，<code>lceda-native-flow</code> 原生构建）：含 <code>NE555DR</code> 断续调制器、<code>PAD4/5 (PWR/FREQ)</code> 双旋钮接口、双蓝光氛围灯及 <code>IRF540N + 1N4742A</code>。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="sec-h">
+      <h2>二、复刻视频「掌心千鸟」不漏弧的 3 步改装技巧</h2>
+      <span>避免视频 0:01 那种“大腿打火到针上”的漏电现象</span>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <b>1. 挑 ¥25–45 祖国版/景品手办</b>
+        千万别用正版高价收藏手办！电弧长期舔过 PVC 漆面会产生发黄、碳化黑点和臭氧腐蚀。推荐专门买一只蹲姿/伸手姿势的廉价卡卡西/法师景品改装。
+      </div>
+      <div class="step">
+        <b>2. 体内/背侧隐形铜丝 + 大腿处套热缩管</b>
+        从手办底部插针凹槽引一根 <code>Ø0.3–0.5mm</code> 细铜丝（或贴背面窄铜箔胶带），穿过躯干和手臂一路伸出到右掌指尖（末端留小金属尖）。<b>经过大腿、胯部等离中心针近的地方务必套厚绝缘热缩管</b>，就不会像视频 0:01 那样在大腿打火花！
+      </div>
+      <div class="step">
+        <b>3. 12V 充电宝调甜点 + NE555 唱歌彩蛋</b>
+        默认 <code>C10 = 1uF</code>（盒 <code>1-7</code>）输出约 <code>15–150Hz</code> 粗粝脉冲爆闪；想更接近视频里复古游戏机“嗡嗡”高频声，直接把 <code>C10</code> 换成盒 <code>2-4</code> 的 <b><code>100nF</code></b>，频率立刻提 <b>10×</b> 至 <code>150Hz–1.5kHz</code>！
+      </div>
+    </div>
+  </section>
+
+  <section id="references">
+    <h2>参考技术资料（官方编号，无编造 DOI）</h2>
+    <ol>
+      <li id="ref-1"><b>H. A. Wheeler.</b> <i>Simple Inductance Formulas for Radio Coils</i>, Proc. IRE (平面螺旋电感工程估算公式来源；本页参数由 <code>scripts/gen_planar_coil.py</code> 按圆形修正 Wheeler 公式计算：<code>N=276, L≈2.27 mH</code>)。</li>
+      <li id="ref-2"><b>Infineon Technologies / International Rectifier.</b> <i>IRF540NPbF HEXFET Power MOSFET Datasheet</i>, 官方手册编号：<code>PD-94396</code>（100 V, 33 A, TO-220AB）。</li>
+      <li id="ref-3"><b>Texas Instruments.</b> <i>NE555DR Precision Timers Datasheet</i>（LCSC <code>C7593</code>，SOIC-8，双二极管独立占空比/频率断续调制参考）。</li>
+      <li id="ref-4"><b>Vishay Semiconductors / JEDEC.</b> <i>1N4742A 12V 1W Zener Diode Datasheet</i>, 官方手册编号：<code>Doc. No. 85816</code>（栅源 12 V 过压钳位）。</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PARTS = [
+    { id: 'arc', short: '⚡', name: '掌心千鸟紫白电弧', sub: '手办插上中心针后从掌心爆出', sw: '#a78bfa',
+      view: { yaw: 0.48, pitch: 0.14, dist: 145, tx: -10, ty: -14, tz: 66 },
+      desc: '手办取下时，电弧从金色蚊香盘正中的金属针向四周炸开（同视频 0:00）；把改装后的手办插到针上后，高压被体内引线导到右手掌心，紫弧立刻从五指炸裂！',
+      tip: '拖动顶部 PWR（占空比）与 FREQ（频率）滑块，感受类似视频里的脉冲暂停与高频爆闪效果。', danger: false },
+    { id: 'fig', short: '人', name: '手办 + 隐形内部引线', sub: '底针→躯干→右掌（大腿处绝缘）', sw: '#cbd5e1',
+      view: { yaw: 0.35, pitch: 0.18, dist: 185, tx: 0, ty: -4, tz: 62 },
+      desc: '建议用 ¥25–45 的蹲姿/伸手廉价景品手办改装。打开「透视体内引线」可以看到黄色的铜丝路径如何从底部插针一路通往右手掌。',
+      tip: '经过大腿/膝盖附近必须套双层热缩管或涂硅胶绝缘，避免像原视频 0:01–0:02 那样在腿侧漏弧。', danger: true },
+    { id: 'spiral', short: '盘', name: '上板：金色平面蚊香盘（65×65）', sub: '4层板 276 匝免绕线 + 中心针', sw: '#eab308',
+      view: { yaw: -0.05, pitch: 1.25, dist: 165, tx: 0, ty: 0, tz: 34 },
+      desc: '用嘉立创免费 4 层 OSP 券打样出来的免绕线平面螺旋次级！L1/L2/L3 三层均按 CCW 同向叠加磁通，L4 底层自带 3 匝 1.2mm 宽打印初级线圈，彻底告别手绕 500 圈漆包线！',
+      tip: '若只用 2 层板也能玩，但电感会降到 ~0.7mH（频率飙到 2.4MHz），强烈推荐直接上免费 4 层券。', danger: false },
+    { id: 'driver', short: '板', name: '下板：NE555 驱动板（65×65）', sub: '复用桌面盒 10 种/21 颗阻容蓝灯', sw: '#10b981',
+      view: { yaw: -0.45, pitch: 0.65, dist: 150, tx: 0, ty: 0, tz: 14 },
+      desc: '仅需外购 3 颗料（IRF540NPBF + 1N4742A + NE555DR，单板摊算仅 ≈¥3.9），其余阻容/二极管/两颗蓝光氛围灯全从桌面元件盒直取！',
+      tip: 'LED1 为电源常亮蓝光氛围灯，LED2 接 NE555 OUT 会跟着紫电弧同步爆闪！', danger: false },
+    { id: 'knobs', short: '钮', name: '前面板 PWR / FREQ 双旋钮', sub: '2× WH148 B50K 飞线接 PAD4/5', sw: '#38bdf8',
+      view: { yaw: -0.08, pitch: 0.16, dist: 150, tx: -10, ty: -28, tz: 16 },
+      desc: '复刻视频前面板的灵魂双旋钮！左钮 PWR 控制脉冲宽度（电弧粗细与平均发热），右钮 FREQ 控制爆闪频率（低频炸雷 / 高频嗡鸣）。',
+      tip: '把 C10 从 1uF（盒 1-7）换为 100nF（盒 2-4），高频音调立刻提升 10 倍！', danger: false },
+    { id: 'box', short: '盒', name: '70×70×35mm 透明亚克力方盒', sub: '4 颗 M3 尼龙柱叠装上下双板', sw: '#94a3b8',
+      view: { yaw: -0.58, pitch: 0.34, dist: 215, tx: 0, ty: 0, tz: 36 },
+      desc: '四面透明亚克力螺柱盒，内部蓝光氛围灯透出科技感，配合黑背景拍照/拍视频效果直接拉满。',
+      tip: '记住侧边留出散热孔与 USB-C 供电口，每次高功率连玩建议 ≤ 2–3 分钟。', danger: false }
+  ];
+
+  const state = {
+    arcOn: true, showFig: true, showFoil: true, showBox: true,
+    pwr: 0.48, freq: 8, explode: 0, t: 0,
+    yaw: -0.44, pitch: 0.28, dist: 212, tx: 0, ty: -2, tz: 44,
+    tyaw: -0.44, tpitch: 0.28, tdist: 212, ttx: 0, tty: -2, ttz: 44
+  };
+  let sel = null;
+
+  const plist = document.getElementById('plist');
+  const insp = document.getElementById('insp');
+  const tele = document.getElementById('tele');
+
+  function updateTele() {
+    const duty = Math.round(state.pwr * 100);
+    const estW = (14 * state.pwr * 1.4).toFixed(1);
+    tele.innerHTML = `
+      <div class="tp">模式 <b>${state.showFig ? '千鸟掌心引弧' : '裸针电晕（视频 0:00）'}</b></div>
+      <div class="tp">PWR 占空比 <b>${duty}%</b></div>
+      <div class="tp">FREQ 爆闪 <b>${state.freq} Hz</b></div>
+      <div class="tp">平均功率估测 <b>~${estW} W</b>（12V 充电宝甜点区）</div>
+    `;
+  }
+  function renderList() {
+    plist.innerHTML = '';
+    PARTS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'pi' + (sel === p.id ? ' active' : '');
+      b.innerHTML = `<span class="sw" style="background:${p.sw}">${p.short}</span><span class="pm"><div class="nm">${p.name}</div><div class="sb">${p.sub}</div></span>`;
+      b.addEventListener('click', () => { sel = p.id; renderList(); renderInsp(); setCam(p.view); });
+      plist.appendChild(b);
+    });
+  }
+  function renderInsp() {
+    const p = PARTS.find(x => x.id === sel);
+    if (!p) {
+      insp.innerHTML = `<h3>B 方案总览：12V 平面蚊香盘千鸟线圈</h3>
+        <p>上下两块 <code>65×65 mm</code> PCB 用 4 根 <b>M3×15 尼龙柱</b>叠在透明亚克力盒里：上板是免绕线的 <b>4 层 276 匝金色蚊香盘</b>，下板是带 <b>PWR/FREQ</b> 双旋钮和同步蓝光 LED 的驱动板。</p>
+        <div class="tip">点击顶部 <b>手办安装</b> 切换“裸中心针喷火花”与“手办掌心炸千鸟”；拉开 <b>爆炸拆解</b> 看双板叠层细节！</div>`;
+      return;
+    }
+    insp.innerHTML = `<h3>${p.name}</h3><p>${p.desc}</p><div class="tip ${p.danger ? 'danger' : ''}">${p.tip}</div>`;
+  }
+
+  const PRESETS = {
+    iso: { yaw:-0.44, pitch:0.28, dist:212, tx:0, ty:-2, tz:44 },
+    front: { yaw:0.0, pitch:0.08, dist:200, tx:0, ty:0, tz:46 },
+    palm: { yaw:0.48, pitch:0.14, dist:138, tx:-10, ty:-14, tz:66 },
+    coil: { yaw:-0.05, pitch:1.36, dist:160, tx:0, ty:0, tz:34 },
+    inside: { yaw:-0.45, pitch:0.65, dist:146, tx:0, ty:0, tz:14 }
+  };
+  function setCam(v) { state.tyaw=v.yaw; state.tpitch=v.pitch; state.tdist=v.dist; state.ttx=v.tx; state.tty=v.ty; state.ttz=v.tz; }
+
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); setCam(PRESETS[b.dataset.view]);
+  }));
+  document.getElementById('btnClear').addEventListener('click', () => { sel=null; renderList(); renderInsp(); setCam(PRESETS.iso); });
+  const toggle = (id, key, onTxt, offTxt) => {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => {
+      state[key] = !state[key];
+      el.classList.toggle('active', state[key]);
+      if (onTxt) el.textContent = state[key] ? onTxt : offTxt;
+      updateTele();
+    });
+  };
+  toggle('btnArc', 'arcOn', '⚡ 千鸟电弧: 开', '⚡ 千鸟电弧: 关');
+  toggle('btnFig', 'showFig');
+  toggle('btnFoil', 'showFoil');
+  toggle('btnBox', 'showBox');
+  document.getElementById('pwrRange').addEventListener('input', e => {
+    state.pwr = parseFloat(e.target.value)/100; document.getElementById('pwrVal').textContent = e.target.value+'%'; updateTele();
+  });
+  document.getElementById('freqRange').addEventListener('input', e => {
+    state.freq = parseInt(e.target.value,10); document.getElementById('freqVal').textContent = e.target.value+'Hz'; updateTele();
+  });
+  document.getElementById('expRange').addEventListener('input', e => {
+    state.explode = parseFloat(e.target.value)/100; document.getElementById('expVal').textContent = e.target.value+'%';
+  });
+
+  // Canvas 3D engine
+  const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+  let cw=800, ch=560, dpr=1;
+  const resize = () => {
+    const r = canvas.parentElement.getBoundingClientRect();
+    cw=Math.max(300,r.width); ch=Math.max(400,r.height); dpr=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.round(cw*dpr); canvas.height=Math.round(ch*dpr);
+  };
+  window.addEventListener('resize', resize); resize();
+  let drag=false, lx=0, ly=0;
+  canvas.addEventListener('pointerdown', e => { drag=true; lx=e.clientX; ly=e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if(!drag) return;
+    state.tyaw += (e.clientX-lx)*0.0085; state.tpitch = Math.max(-0.08, Math.min(1.5, state.tpitch+(e.clientY-ly)*0.0075));
+    lx=e.clientX; ly=e.clientY;
+  });
+  canvas.addEventListener('pointerup', () => drag=false);
+  canvas.addEventListener('wheel', e => { e.preventDefault(); state.tdist = Math.max(70, Math.min(400, state.tdist*(e.deltaY>0?1.09:0.91))); }, {passive:false});
+
+  let cam=[0,0,0], bR=[1,0,0], bU=[0,0,1], bF=[0,1,0], fov=620;
+  function updCam() {
+    const cy=Math.cos(state.yaw), sy=Math.sin(state.yaw), cp=Math.cos(state.pitch), sp=Math.sin(state.pitch);
+    cam = [state.tx+state.dist*sy*cp, state.ty-state.dist*cy*cp, state.tz+state.dist*sp];
+    let fx=state.tx-cam[0], fy=state.ty-cam[1], fz=state.tz-cam[2], fl=Math.hypot(fx,fy,fz)||1;
+    bF=[fx/fl,fy/fl,fz/fl]; let rx=bF[1], ry=-bF[0], rl=Math.hypot(rx,ry)||1; bR=[rx/rl,ry/rl,0];
+    bU=[bR[1]*bF[2]-bR[2]*bF[1], bR[2]*bF[0]-bR[0]*bF[2], bR[0]*bF[1]-bR[1]*bF[0]];
+    fov = Math.min(cw, ch)*1.18;
+  }
+  function proj(x,y,z) {
+    const vx=x-cam[0], vy=y-cam[1], vz=z-cam[2], cz=vx*bF[0]+vy*bF[1]+vz*bF[2];
+    if (cz<=4) return null; const s=fov/cz;
+    return { x: cw*0.5+(vx*bR[0]+vy*bR[1]+vz*bR[2])*s, y: ch*0.56-(vx*bU[0]+vy*bU[1]+vz*bU[2])*s, d:cz, s };
+  }
+  const pa = id => !sel ? 1 : (id===sel ? 1 : 0.16);
+  const hex = h => { const n=parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; };
+  const rgba = (h,f,a) => { const [r,g,b]=hex(h); return `rgba(${Math.min(255,Math.round(r*f))},${Math.min(255,Math.round(g*f))},${Math.min(255,Math.round(b*f))},${Math.max(0,Math.min(1,a)).toFixed(3)})`; };
+  const L=[-0.42,-0.5,0.75];
+  const ldot=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return Math.max(0,(x*L[0]+y*L[1]+z*L[2])/l);};
+  let prims=[];
+  function face(pts, col, st, pid, a=1, ef=null) {
+    const pr=[]; let ds=0; for(const p of pts){const q=proj(...p); if(!q)return; pr.push(q); ds+=q.d;}
+    const al=a*pa(pid); if(al<0.02)return;
+    let f=ef;
+    if(f===null){
+      const u=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1],pts[1][2]-pts[0][2]];
+      const v=[pts[2][0]-pts[0][0],pts[2][1]-pts[0][1],pts[2][2]-pts[0][2]];
+      let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
+      if(nx*((pts[0][0]+pts[2][0])*0.5-cam[0])+ny*((pts[0][1]+pts[2][1])*0.5-cam[1])+nz*((pts[0][2]+pts[2][2])*0.5-cam[2])>0){nx=-nx;ny=-ny;nz=-nz;}
+      f=0.52+0.6*ldot(nx,ny,nz);
+    }
+    prims.push({d:ds/pr.length,t:'poly',pr,fill:rgba(col,f,al),stroke:st?rgba(st,1,al*0.85):null});
+  }
+  function box(x0,y0,z0,x1,y1,z1,col,st,pid,a=1){
+    const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+    [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[3,0,4,7]].forEach(q=>face(q.map(i=>v[i]),col,st,pid,a));
+  }
+  function cyl(cx,cy,z0,z1,r,sg,col,pid,a=1,caps=true,st=null){
+    for(let i=0;i<sg;i++){
+      const a0=i/sg*Math.PI*2,a1=(i+1)/sg*Math.PI*2;
+      const lit=0.46+0.62*ldot(Math.cos((a0+a1)/2),Math.sin((a0+a1)/2),0.25);
+      face([[cx+r*Math.cos(a0),cy+r*Math.sin(a0),z0],[cx+r*Math.cos(a1),cy+r*Math.sin(a1),z0],[cx+r*Math.cos(a1),cy+r*Math.sin(a1),z1],[cx+r*Math.cos(a0),cy+r*Math.sin(a0),z1]],col,st,pid,a,lit);
+    }
+    if(caps){
+      const tp=[],bt=[];for(let i=0;i<sg;i++){const an=i/sg*Math.PI*2;tp.push([cx+r*Math.cos(an),cy+r*Math.sin(an),z1]);bt.push([cx+r*Math.cos(an),cy+r*Math.sin(an),z0]);}
+      face(tp,col,st,pid,a,0.96); face(bt,col,null,pid,a,0.48);
+    }
+  }
+  function seg(p0,p1,rad,col,pid,a=1,bias=0){
+    const A=proj(...p0),B=proj(...p1);if(!A||!B)return;const al=a*pa(pid);if(al<0.02)return;
+    prims.push({d:(A.d+B.d)*0.5+bias,t:'seg',ax:A.x,ay:A.y,bx:B.x,by:B.y,w:Math.max(0.85,rad*(A.s+B.s)),col:rgba(col,1,al)});
+  }
+  function poly(pts,rad,col,pid,a=1,bias=0){for(let i=0;i<pts.length-1;i++)seg(pts[i],pts[i+1],rad,col,pid,a,bias);}
+  function ball(cx,cy,cz,r,col,pid,a=1){
+    const p=proj(cx,cy,cz);if(!p)return;const al=a*pa(pid);if(al<0.02)return;
+    prims.push({d:p.d,t:'fn',draw:()=>{const rad=Math.max(1.5,r*p.s);const g=ctx.createRadialGradient(p.x-rad*.3,p.y-rad*.3,rad*.1,p.x,p.y,rad);g.addColorStop(0,rgba('#ffffff',1,al*.85));g.addColorStop(.35,rgba(col,1.1,al));g.addColorStop(1,rgba(col,.4,al));ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,Math.PI*2);ctx.fill();}});
+  }
+  const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+  function lightning(ax,ay,bx,by,disp,depth,seed){
+    let pts=[[ax,ay],[bx,by]];
+    for(let d=0;d<depth;d++){
+      const nxt=[pts[0]],sc=disp/Math.pow(1.88,d);
+      for(let i=0;i<pts.length-1;i++){
+        const p0=pts[i],p1=pts[i+1],dx=p1[0]-p0[0],dy=p1[1]-p0[1],len=Math.hypot(dx,dy)||1;
+        const off=(hash(seed+d*31+i*17)-0.5)*2*sc;
+        nxt.push([(p0[0]+p1[0])/2+(-dy/len)*off,(p0[1]+p1[1])/2+(dx/len)*off],p1);
+      }
+      pts=nxt;
+    }
+    return pts;
+  }
+  function strokeArc(pts,th,al){
+    const draw=(c,w,bl)=>{ctx.save();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';if(bl>0){ctx.shadowColor='#8b5cf6';ctx.shadowBlur=bl;}ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();ctx.restore();};
+    draw(`rgba(56,189,248,${(al*.36).toFixed(3)})`,th*4.2,18);
+    draw(`rgba(167,139,250,${(al*.88).toFixed(3)})`,th*2.0,10);
+    draw(`rgba(250,245,255,${al.toFixed(3)})`,th*.85,0);
+  }
+
+  function render() {
+    prims = [];
+    const ex = state.explode;
+    const zBot = 4.0;
+    const zTop = 27.0 + ex * 28.0;
+    const dzFig = ex * 46.0;
+
+    // Pulse gate synced to PWR & FREQ sliders (show vivid burst immediately on first frame!)
+    const phase = (state.t * state.freq) % 1;
+    const pulseOn = state.arcOn && (state.t < 0.12 || phase < Math.min(0.95, state.pwr * 1.45));
+
+    // --- Floor Grid ---
+    ctx.save();
+    for (let x=-100;x<=100;x+=20){const a=proj(x,-90,0),b=proj(x,90,0);if(a&&b){ctx.strokeStyle='rgba(148,163,184,0.06)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+    for (let y=-90;y<=90;y+=20){const a=proj(-100,y,0),b=proj(100,y,0);if(a&&b){ctx.strokeStyle='rgba(148,163,184,0.06)';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
+    ctx.restore();
+
+    // --- 1. Lower Driver PCB (65 x 65 x 1.6 mm) ---
+    box(-32.5,-32.5,zBot, 32.5,32.5,zBot+1.6, '#046c4e','#10b981','driver',0.98);
+    // Components on lower board (matching Case5_Planar_Chidori_12V!)
+    box(-14,-16,zBot+1.6, -5,-9,zBot+3.4, '#111827','#94a3b8','driver'); // NE555DR
+    box(-2, 18,zBot+1.6, 10,24,zBot+10.5, '#1e293b','#cbd5e1','driver'); // Q1 IRF540N
+    box(13, 6,zBot+1.6, 18,16,zBot+4.6, '#ea580c','#fed7aa','driver'); // D4 1N4742A
+    // C1-C4 cluster + 2 glowing blue ambient LEDs
+    [[-12,3],[-12,-2],[-12,-7],[-5,-7]].forEach(([cx,cy])=>box(cx-1.3,cy-0.9,zBot+1.6,cx+1.3,cy+0.9,zBot+3.0,'#b45309',null,'driver'));
+    const ledGlow = (lx, ly, strong) => {
+      const p=proj(lx,ly,zBot+2.5); if(!p)return;
+      prims.push({d:p.d,t:'fn',draw:()=>{const rad=Math.max(8,14*p.s*0.35*(strong?1.25:0.7));const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rad);g.addColorStop(0,'rgba(224,242,254,0.95)');g.addColorStop(0.35,`rgba(56,189,248,${strong?0.65:0.25})`);g.addColorStop(1,'rgba(56,189,248,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,Math.PI*2);ctx.fill();}});
+    };
+    ledGlow(-20, -24, true);        // LED1 constant blue
+    ledGlow(16, -24, pulseOn);      // LED2 syncs to Chidori arc pulses!
+
+    // 4x M3 Nylon Standoffs
+    [[-28,-28],[28,-28],[-28,28],[28,28]].forEach(([mx,my])=>cyl(mx,my,zBot+1.6,zTop,2.1,10,'#e2e8f0','box',0.95));
+
+    // --- 2. Transparent Acrylic Box + Front-Panel PWR/FREQ Knobs ---
+    if (state.showBox) {
+      box(-35.5,-35.5,0, 35.5,35.5,27.0+ex*6, '#94a3b8','#cbd5e1','box',0.12);
+      // Front-left PWR & FREQ rotary knobs (just like the CoolToysTesla video!)
+      const k1=[-14,-35.5,14], k2=[4,-35.5,14];
+      const knob = (kp) => {
+        const pts=[]; for(let i=0;i<=12;i++){const a=i/12*Math.PI*2; pts.push([kp[0]+4.8*Math.cos(a), kp[1]-6, kp[2]+4.8*Math.sin(a)]);}
+        const back=[]; for(let i=0;i<=12;i++){const a=i/12*Math.PI*2; back.push([kp[0]+4.8*Math.cos(a), kp[1], kp[2]+4.8*Math.sin(a)]);}
+        for(let i=0;i<12;i++) face([back[i],back[i+1],pts[i+1],pts[i]],'#1e293b','#64748b','knobs',0.98);
+        face(pts,'#0f172a','#94a3b8','knobs',0.98);
+      };
+      knob(k1); knob(k2);
+    }
+
+    // --- 3. Upper Golden Planar Spiral PCB (65x65x1.6mm, 276 turns L1-L3!) ---
+    box(-32.5,-32.5,zTop, 32.5,32.5,zTop+1.6, '#1c1f24','#f59e0b','spiral',0.98);
+    // Concentric golden pancake spiral rings representing 92 turns on L1
+    for (let r=7; r<=28.5; r+=2.1) {
+      const ring=[]; for(let s=0;s<=32;s++){const a=s/32*Math.PI*2; ring.push([r*Math.cos(a),r*Math.sin(a),zTop+1.72]);}
+      poly(ring, 0.34, '#eab308', 'spiral', 0.92, -0.3);
+    }
+    cyl(0,0,zTop+1.6,zTop+2.0,5.2,18,'#0b1120','spiral',1,true,'#fde047');
+    // Central vertical silver HV discharge pin
+    const pinTop = [0, 0, zTop + 26];
+    poly([[0,0,zTop+1.8], pinTop], 0.95, '#e2e8f0', 'spiral', 1.0);
+
+    // --- 4. Crouching Figure Mounted ON the Center Pin (Kakashi Chidori pose!) ---
+    let handTip = pinTop;
+    if (state.showFig) {
+      const fz = zTop + 24 + dzFig;
+      // Legs crouching over pancake coil (one foot resting near rim, right thigh elevated)
+      poly([[12,-6,zTop+2+dzFig*0.5], [14,-2,fz+6], [2,2,fz+12]], 3.8, '#1e293b', 'fig', 0.96); // left leg
+      poly([[-6,-12,fz-4], [-4,-4,fz+9], [2,2,fz+12]], 4.0, '#1e293b', 'fig', 0.96);            // right thigh
+      // Bandage ring on right thigh (video detail!)
+      cyl(-5,-8,fz-1,fz+2,4.4,12,'#e2e8f0','fig',0.92);
+      // Torso leaning forward
+      poly([[2,2,fz+10], [-2,-4,fz+30]], 6.8, '#1e293b', 'fig', 0.96);
+      // Outstretched right arm (Chidori hand aimed front-left!)
+      const palm = [-22, -22, fz+6];
+      poly([[-4,-4,fz+28], [-15,-12,fz+18], palm], 2.9, '#334155', 'fig', 0.98);
+      ball(palm[0], palm[1], palm[2], 3.2, '#fde68a', 'fig', 0.92);
+      handTip = [-25, -24, fz+4];
+      // Left arm back
+      poly([[4,-2,fz+28], [14,6,fz+20], [18,12,fz+12]], 2.6, '#334155', 'fig', 0.96);
+      // Head + headband + spiky silver hair silhouette
+      ball(-2, -6, fz+40, 8.2, '#cbd5e1', 'fig', 0.98);
+      cyl(-2,-6,fz+43,fz+48,8.5,14,'#94a3b8','fig',0.92);
+      cyl(-2,-6,fz+40,fz+43.2,8.4,14,'#1e3a8a','fig',0.95); // headband
+
+      // Hidden internal copper-foil / insulated wire path!
+      if (state.showFoil) {
+        poly([[0,0,zTop+24+dzFig*0.2], [1,1,fz+11], [-2,-4,fz+28], [-15,-12,fz+18], handTip], 0.9, '#fbbf24', 'fig', 0.95, -2.0);
+      }
+    }
+
+    // Painter sort solids
+    prims.sort((a,b) => b.d - a.d);
+    for (const p of prims) {
+      if (p.t==='poly'){
+        ctx.beginPath(); ctx.moveTo(p.pr[0].x,p.pr[0].y); for(let i=1;i<p.pr.length;i++)ctx.lineTo(p.pr[i].x,p.pr[i].y);
+        ctx.closePath(); ctx.fillStyle=p.fill; ctx.fill();
+        if(p.stroke){ctx.strokeStyle=p.stroke; ctx.lineWidth=0.75; ctx.stroke();}
+      } else if (p.t==='seg'){
+        ctx.strokeStyle=p.col; ctx.lineWidth=p.w; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p.ax,p.ay); ctx.lineTo(p.bx,p.by); ctx.stroke();
+      } else if (p.t==='fn'){ p.draw(); }
+    }
+
+    // --- 5. Real-time Chidori Plasma Lightning Arcs (additive glow!) ---
+    if (pulseOn) {
+      const origin = proj(...handTip);
+      const corner = proj(-34, -34, zTop + 2);
+      const bucket = Math.floor(state.t * 19);
+      const thick = 1.6 + state.pwr * 2.6;
+      if (origin) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const og = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, 26 + state.pwr*22);
+        og.addColorStop(0,'rgba(255,255,255,0.92)');
+        og.addColorStop(0.35,'rgba(167,139,250,0.58)');
+        og.addColorStop(1,'rgba(139,92,246,0)');
+        ctx.fillStyle=og; ctx.beginPath(); ctx.arc(origin.x, origin.y, 26+state.pwr*22, 0, Math.PI*2); ctx.fill();
+
+        if (state.showFig && corner) {
+          // Main fierce Chidori lightning hitting the front-left corner of the acrylic box!
+          strokeArc(lightning(origin.x, origin.y, corner.x, corner.y, 12 + state.pwr*10, 4, bucket*13), thick, 0.96);
+          strokeArc(lightning(origin.x, origin.y, corner.x, corner.y, 18 + state.pwr*12, 4, bucket*29+5), thick*0.55, 0.62);
+          // Outward branching forks into the air!
+          for (let k=0;k<5;k++) {
+            const ang = -Math.PI*0.95 + k*0.62 + (hash(bucket+k*7)-0.5)*0.45;
+            const fl = (26 + state.pwr*40)*(0.6 + 0.5*hash(bucket*3+k*11));
+            strokeArc(lightning(origin.x, origin.y, origin.x+Math.cos(ang)*fl, origin.y+Math.sin(ang)*fl, 10, 4, bucket*19+k), thick*0.5, 0.82);
+          }
+        } else {
+          // Video 0:00 bare center needle starburst!
+          for (let k=0;k<7;k++) {
+            const ang = -Math.PI*0.98 + (k/6)*Math.PI*0.96 + (hash(bucket+k*9)-0.5)*0.25;
+            const fl = (32 + state.pwr*38)*(0.65 + 0.45*hash(bucket*5+k*13));
+            strokeArc(lightning(origin.x, origin.y, origin.x+Math.cos(ang)*fl, origin.y+Math.sin(ang)*fl, 9, 4, bucket*17+k), thick*0.58, 0.88);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Callouts
+    const labels = [
+      { id:'arc', x:handTip[0], y:handTip[1], z:handTip[2]+8, ox:-70, oy:-28, t: state.showFig ? '掌心千鸟电弧（同步脉冲）' : '裸针电晕（视频 0:00）', c:'#c4b5fd' },
+      { id:'spiral', x:26, y:0, z:zTop+2, ox:88, oy:-18, t:'金色蚊香盘 65×65 (276匝)', c:'#fde047' },
+      { id:'driver', x:20, y:-10, z:zBot+4, ox:90, oy:16, t:'下层 NE555 驱动板 (买3颗料)', c:'#34d399' },
+      { id:'knobs', x:-5, y:-40, z:14, ox:-86, oy:24, t:'PWR / FREQ 双旋钮', c:'#38bdf8' }
+    ];
+    ctx.save(); ctx.font='600 11px "Microsoft YaHei", sans-serif';
+    for (const lb of labels) {
+      if (lb.id==='arc' && !state.arcOn) continue;
+      if (lb.id==='knobs' && !state.showBox) continue;
+      const p=proj(lb.x,lb.y,lb.z); if(!p)continue;
+      const al=(sel && sel!==lb.id)?0.22:0.96;
+      const tw=ctx.measureText(lb.t).width;
+      const bx=Math.max(8,Math.min(cw-tw-18,p.x+lb.ox-tw/2-6)), by=Math.max(46,Math.min(ch-50,p.y+lb.oy-10));
+      ctx.strokeStyle=rgba(lb.c,1,al*.7); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(bx+tw/2+6,by+10); ctx.stroke();
+      ctx.fillStyle=`rgba(5,7,18,${(0.86*al).toFixed(2)})`; ctx.strokeStyle=rgba(lb.c,1,al*.55);
+      ctx.beginPath(); ctx.roundRect(bx,by,tw+12,20,6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=rgba(lb.c,1,al); ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(lb.t,bx+6,by+10);
+    }
+    ctx.restore();
+  }
+
+  let last=performance.now();
+  function loop(ts){
+    const dt=Math.min(0.05,(ts-last)/1000); last=ts; state.t+=dt;
+    const k=Math.min(1,dt*8.5);
+    state.yaw+=(state.tyaw-state.yaw)*k; state.pitch+=(state.tpitch-state.pitch)*k;
+    state.dist+=(state.tdist-state.dist)*k; state.tx+=(state.ttx-state.tx)*k;
+    state.ty+=(state.tty-state.ty)*k; state.tz+=(state.ttz-state.tz)*k;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cw,ch);
+    updCam(); render(); requestAnimationFrame(loop);
+  }
+  renderList(); renderInsp(); updateTele(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -17,6 +17,9 @@
   <a href="docs/showcase.html"><b>交互式工作台（离线单文件）</b></a> ·
   <a href="docs/case4_eco_3d_guide.html"><b>Case4 Eco 3D 装配图解</b></a> ·
   <a href="docs/case4_eco_bom_split.html"><b>双栏库存 BOM 页</b></a> ·
+  <a href="docs/case5_planar_chidori_3d.html"><b>Case5 平面盘香 3D 演示</b></a> ·
+  <a href="docs/case5_planar_chidori_bom_split.html"><b>Case5 双栏 BOM</b></a> ·
+  <a href="docs/images/case5_planar_spiral_4l.svg"><b>4L 盘香 SVG</b></a> ·
   <a href="docs/PITCH_DECK.md"><b>10 页评委答辩稿</b></a> ·
   <a href="docs/MCP_SETUP.md"><b>MCP 接入指南</b></a> ·
   <a href="ACCEPTANCE.md"><b>量化验收表</b></a> ·
@@ -104,6 +107,17 @@
 <p align="center">
   <img src="docs/images/case3_drl_xray.svg" alt="Case 3 FPC Bend Bridge Excellon DRL X-Ray (0 Drills in Keepout)" width="96%" />
 </p>
+
+### 案例 5（扩展实战）：`Case5_Planar_Chidori_12V` — `65 × 65 mm` 平面盘香千鸟手办款
+
+- **下层 2 层原生驱动板（`lceda-pro` 冷启动严格清零）**：`NE555DR` 双旋钮（`PWR` / `FREQ`）PWM 断续器 + `IRF540NPBF` + `1N4742A` + 2 颗蓝色氛围灯，**`sch=0 / pcb=0 / ratline=0`** · 去重物理钻孔 **`42`** · 禁孔区 **`0`** · `Gerber_LCEDA_*.zip`（14 文件）/ BOM（13 行）/ CPL（33 行）齐备。
+- **极致复利双栏 BOM（`2026-12-21` 实时核验）**：桌面盒复用 **10 种 / 25 颗（¥0）**，**仅外购 3 颗（≈¥3.89/板）**：`Q1` `IRF540NPBF` (`C2566`)、`D4` `1N4742A` (`C140853`)、`U1` `NE555DR` (`C7593`)；已提示复用料 `C602037` 实时库存降至 `560`。
+- **上层 4 层平面盘香线圈（免手工绕线）**：`scripts/gen_planar_coil.py` 生成 `L1–L3` 同向 CCW 叠加 **276 匝**（`0.127/0.127 mm`，`L≈2.27 mH`，`Rdc≈173.6 Ω`，`f0(7–9pF)≈1.11–1.26 MHz`）+ `L4` 外圈 3 匝初级（高压中心间距 `≥19.5 mm`），适配 4 层板免费券。
+- **离线零 CDN 交互入口**：[3D 千鸟堆叠演示](docs/case5_planar_chidori_3d.html) · [双栏 BOM + 淘宝搜索页](docs/case5_planar_chidori_bom_split.html) · [4L 盘香矢量图](docs/images/case5_planar_spiral_4l.svg) · [早期立管方案对比](docs/case5_figurine_arc_3d_guide.html)
+
+| 原生驱动板原理图 | 原生驱动板 PCB | 4 层平面盘香矢量图 |
+| :---: | :---: | :---: |
+| ![Case 5 Planar Chidori Schematic](docs/images/case5_planar_chidori_sch.png) | ![Case 5 Planar Chidori PCB](docs/images/case5_planar_chidori_pcb.png) | ![Case 5 4L Planar Spiral Coil](docs/images/case5_planar_spiral_4l.svg) |
 
 ---
 
@@ -202,9 +216,12 @@ lceda-native-flow/
 ├── tests/                   # 纯标准库 unittest 回归测试（含 agent 自修复与 .DRL 去重）
 ├── scripts/
 │   ├── run_cases.py         # 无头真机一键复现全部案例
+│   ├── gen_planar_coil.py   # Case 5 4 层平面盘香线圈参数化生成（SVG + EDA 脚本）
 │   └── demo_tour.py         # ANSI 彩色终端演示导览（--fast CI / 3:00 OBS 录屏）
 └── docs/
     ├── showcase.html        # 单文件离线交互式评委工作台（零外部 CDN）
+    ├── case5_planar_chidori_3d.html        # Case 5 平面盘香千鸟 3D 堆叠演示
+    ├── case5_planar_chidori_bom_split.html # Case 5 双栏 BOM（盒内复用 vs 外购）
     ├── PITCH_DECK.md        # 10 页评委答辩路演稿
     ├── MCP_SETUP.md         # 5 大 AI 宿主 MCP 接入指南
     ├── ARCHITECTURE.md      # 架构设计与模块防坑说明

@@ -99,7 +99,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       min-height: 56px;
       padding: 8px 0;
       flex-wrap: wrap;
@@ -138,10 +138,11 @@
     }
     .nav-links a {
       color: #cbd5e1;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 6px;
+      white-space: nowrap;
       transition: background 0.15s, color 0.15s;
     }
     .nav-links a:hover {
@@ -1013,6 +1014,7 @@
         <a href="#architecture">Architecture</a>
         <a href="#gallery">Gallery</a>
         <a href="#case4-eco">Case 4 Eco</a>
+        <a href="#case5-chidori">Case 5</a>
         <a href="#quickstart">CLI &amp; MCP</a>
         <a href="#references">References</a>
       </nav>
@@ -1500,6 +1502,92 @@ M30</pre>
               <a class="theme-btn" style="background:var(--navy);color:#fff;border-color:var(--navy);text-decoration:none;" href="case4_eco_3d_guide.html">进入 3D 装配演示</a>
               <a class="theme-btn" style="text-decoration:none;" href="case4_eco_bom_split.html">打开双栏 BOM 页</a>
               <a class="theme-btn" style="text-decoration:none;" href="CASE4_TESLA_COIL_GUIDE.md">调试手册 MD</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5C: Case 5 — 65×65 mm Planar Pancake Chidori Figurine Tesla Coil -->
+    <section class="panel" id="case5-chidori">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">Real-World Showcase · 实战案例 5（平面盘香千鸟手办款）</div>
+          <h2>65 × 65 mm 平面盘香特斯拉线圈（4 层盘香 + 2 层驱动 · 仅外购 3 颗）</h2>
+          <p><code>Case5_Planar_Chidori_12V</code>（下层驱动板冷启动 <code>sch=0 / pcb=0 / rat=0</code> · 去重钻孔 <code>42</code> · 禁孔区 <code>0</code>）：免手工绕线，上层采用 4 层 PCB 同向盘香（<code>L1–L3</code> 276 匝 <code>L≈2.27 mH</code> + <code>L4</code> 外圈 3 匝初级），下层 <code>NE555DR</code> 双旋钮调频调功并复用桌面盒 <strong>10 种 / 25 颗（¥0）</strong>，<strong>仅外购 3 颗（≈¥3.89/板）</strong>。</p>
+        </div>
+        <div class="nav-actions">
+          <a class="theme-btn" style="background:var(--emerald);color:#fff;border-color:var(--emerald);text-decoration:none;" href="case5_planar_chidori_3d.html">打开 3D 千鸟演示 ↗</a>
+          <a class="theme-btn" style="text-decoration:none;" href="case5_planar_chidori_bom_split.html">双栏 BOM 清单 ↗</a>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="side-by-side" style="gap:16px;align-items:stretch;">
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface-2);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="color:var(--amber-dark);">需独立采购 BOM（3 种 · 实时有货 · ≈¥3.89/板）</strong>
+              <span class="mono" style="font-size:11.5px;color:var(--muted);">2026-12-21 核验</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);text-align:left;color:var(--muted);">
+                  <th style="padding:5px 4px;">位号 / 型号</th><th style="padding:5px 4px;">立创编号</th><th style="padding:5px 4px;">实时现货</th><th style="padding:5px 4px;">MOQ / 参考</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid var(--border-soft);">
+                  <td style="padding:6px 4px;"><code>Q1</code> IRF540NPBF</td>
+                  <td style="padding:6px 4px;"><code>C2566</code></td>
+                  <td style="padding:6px 4px;color:var(--emerald);font-weight:700;">99,830</td>
+                  <td style="padding:6px 4px;">MOQ 5 · $0.3528</td>
+                </tr>
+                <tr style="border-bottom:1px solid var(--border-soft);">
+                  <td style="padding:6px 4px;"><code>D4</code> 1N4742A</td>
+                  <td style="padding:6px 4px;"><code>C140853</code></td>
+                  <td style="padding:6px 4px;color:var(--emerald);font-weight:700;">31,990</td>
+                  <td style="padding:6px 4px;">MOQ 5 · $0.0811</td>
+                </tr>
+                <tr>
+                  <td style="padding:6px 4px;"><code>U1</code> NE555DR</td>
+                  <td style="padding:6px 4px;"><code>C7593</code></td>
+                  <td style="padding:6px 4px;color:var(--emerald);font-weight:700;">120,345</td>
+                  <td style="padding:6px 4px;">MOQ 5 · $0.1067</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:var(--emerald-dark);">已有库存复用 BOM（盒内直取 · ¥0）</strong>
+              <span class="mono" style="font-size:11.5px;color:var(--emerald);">10 种 / 25 颗</span>
+            </div>
+            <div style="font-size:11.8px;color:var(--text-2);line-height:1.7;">
+              <code>C1–C4</code> <code>C602037</code> (<strong>盒 4-4</strong>, <span style="color:var(--amber-dark);font-weight:700;">实时余量 560</span>) ·
+              <code>C5–C6</code> <code>C1322383</code> (<strong>盒 4-6</strong>, 26,700) ·
+              <code>C7,C9</code> <code>C710458</code> (<strong>盒 4-10</strong>, 9,300) ·
+              <code>C8,C10</code> <code>C52923</code> (<strong>盒 1-7</strong>, 2.46M) ·
+              <code>D1–D3,D5–D7</code> <code>C22624</code> (<strong>盒 5-2</strong>, 329,920) ·
+              <code>R1–R7</code> <code>C43676</code> / <code>C25744</code> / <code>C25076</code> / <code>C25900</code> ·
+              <code>LED1–LED2</code> <code>C22355736</code> (<strong>盒 4-1</strong>, 258,800) ·
+              免买焊孔：<code>PAD1–3</code> / <code>PAD4–5</code>（<code>bom:false</code>）。
+            </div>
+            <div style="margin-top:10px;padding:8px 10px;border-radius:7px;background:var(--amber-bg);border:1px solid var(--amber-line);font-size:11.6px;color:var(--text-2);">
+              <strong>4L 平面盘香参数</strong>（<code>scripts/gen_planar_coil.py</code>）：<code>0.127 / 0.127 mm</code> · <code>L1–L3</code> 同向 CCW 叠加 <strong>276 匝</strong> · <code>L ≈ 2.27 mH</code> · <code>Rdc ≈ 173.6 Ω</code> · <code>f0(7–9pF) ≈ 1.11–1.26 MHz</code> · <code>L4</code> 初级 3 匝 <code>1.2 mm</code>（高压中心间距 <code>≥ 19.5 mm</code>，可直接用 4 层板免费券打样）。
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px;">
+            <strong>原生驱动板 + 4 层平面盘香预览与一键直达</strong>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <img src="images/case5_planar_chidori_pcb.png" alt="Case 5 Planar Chidori 65x65mm Native PCB" style="border-radius:6px;border:1px solid var(--border);background:#04070e;aspect-ratio:1/1;object-fit:contain;cursor:zoom-in;" data-zoom-src="images/case5_planar_chidori_pcb.png" data-zoom-title="Case 5 · 65×65mm 原生驱动板 PCB">
+              <img src="images/case5_planar_chidori_sch.png" alt="Case 5 Planar Chidori Native Schematic" style="border-radius:6px;border:1px solid var(--border);background:#ffffff;aspect-ratio:1/1;object-fit:contain;cursor:zoom-in;" data-zoom-src="images/case5_planar_chidori_sch.png" data-zoom-title="Case 5 · 原生驱动板原理图">
+              <img src="images/case5_planar_spiral_4l.svg" alt="Case 5 4-Layer Planar Spiral Coil SVG" style="border-radius:6px;border:1px solid var(--border);background:#07111f;aspect-ratio:1/1;object-fit:contain;cursor:zoom-in;" data-zoom-src="images/case5_planar_spiral_4l.svg" data-zoom-title="Case 5 · 4 层 276 匝平面盘香线圈">
+            </div>
+            <p style="margin:0;font-size:12px;color:var(--text-2);">
+              全离线零 CDN 3D 堆叠亚克力箱演示：含 <code>PWR</code> / <code>FREQ</code> 双旋钮滑块、爆炸拆解、手办体内黄色铜箔引线透视与紫白色电弧渲染；另保留早期立管式手办方案作结构对比。
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;">
+              <a class="theme-btn" style="background:var(--navy);color:#fff;border-color:var(--navy);text-decoration:none;" href="case5_planar_chidori_3d.html">进入 3D 千鸟演示</a>
+              <a class="theme-btn" style="text-decoration:none;" href="case5_planar_chidori_bom_split.html">打开双栏 BOM 页</a>
+              <a class="theme-btn" style="text-decoration:none;" href="images/case5_planar_spiral_4l.svg">盘香矢量图 SVG</a>
+              <a class="theme-btn" style="text-decoration:none;" href="case5_figurine_arc_3d_guide.html">立管概念对比</a>
             </div>
           </div>
         </div>

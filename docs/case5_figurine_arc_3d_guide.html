@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>手办真电弧迷你特斯拉线圈 · 3D 结构与护漆拉弧方案预览</title>
+<style>
+  :root {
+    --bg: #050712;
+    --panel: #0c1222;
+    --card: #111a2e;
+    --card-hover: #17233f;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #e2e8f0;
+    --dim: #94a3b8;
+    --muted: #64748b;
+    --arc: #a78bfa;
+    --arc-bright: #e0e7ff;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --danger: #ef4444;
+    --r: 14px;
+    --shadow: 0 22px 55px rgba(0,0,0,0.58);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background:
+      radial-gradient(circle at 60% 10%, rgba(124,58,237,0.18) 0%, transparent 45%),
+      radial-gradient(circle at 18% 0%, rgba(14,165,233,0.12) 0%, transparent 40%),
+      linear-gradient(180deg, #070b18 0%, #050712 100%);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: #c4b5fd; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: "JetBrains Mono", Consolas, monospace;
+    background: rgba(148,163,184,0.12);
+    border: 1px solid rgba(148,163,184,0.2);
+    padding: 1px 6px; border-radius: 5px; font-size: 0.88em; color: #ddd6fe;
+  }
+  .wrap { max-width: 1460px; margin: 0 auto; padding: 20px 24px 64px; }
+  header.hero {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    color: #ddd6fe; background: rgba(124,58,237,0.2); border: 1px solid rgba(167,139,250,0.42);
+    padding: 4px 11px; border-radius: 999px; margin-bottom: 8px;
+  }
+  header h1 { margin: 0 0 6px; font-size: clamp(22px, 2.8vw, 32px); color: #f8fafc; }
+  header p { margin: 0; font-size: 13.8px; color: var(--dim); max-width: 820px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 11px; font-size: 12px; color: var(--dim);
+  }
+  .badge b { color: #f8fafc; }
+  .badge.hot { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.42); color: #fecaca; }
+
+  /* 3D Workbench */
+  .studio {
+    display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px; margin-bottom: 30px;
+  }
+  @media (max-width: 1120px) { .studio { grid-template-columns: 1fr; } }
+  .viewport {
+    background: radial-gradient(circle at 52% 40%, #171834 0%, #090d1f 62%, #050712 100%);
+    border: 1px solid rgba(167,139,250,0.26); border-radius: var(--r);
+    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 680px;
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 14px; background: rgba(8,12,24,0.88); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.ctrl {
+    appearance: none; background: rgba(30,41,59,0.78); color: #cbd5e1;
+    border: 1px solid rgba(148,163,184,0.22); border-radius: 8px;
+    padding: 5px 10px; font-size: 12px; font-family: inherit; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  button.ctrl:hover { background: rgba(51,65,85,0.92); color: #fff; }
+  button.ctrl.active {
+    background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: var(--emerald);
+  }
+  button.ctrl.arc.active {
+    background: rgba(139,92,246,0.28); color: #ede9fe; border-color: #a78bfa;
+    box-shadow: 0 0 18px rgba(139,92,246,0.42);
+  }
+  button.ctrl.volt.active {
+    background: rgba(56,189,248,0.2); color: #bae6fd; border-color: var(--cyan);
+  }
+  button.ctrl.volt-hot.active {
+    background: rgba(239,68,68,0.22); color: #fecaca; border-color: var(--danger);
+  }
+  .slider-wrap {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--dim);
+    background: rgba(30,41,59,0.55); border: 1px solid rgba(148,163,184,0.18);
+    padding: 4px 10px; border-radius: 8px;
+  }
+  .slider-wrap input[type="range"] { width: 88px; accent-color: #a78bfa; cursor: pointer; }
+  .canvas-box { position: relative; flex: 1; min-height: 550px; touch-action: none; }
+  canvas#scene { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas#scene:active { cursor: grabbing; }
+  .telemetry {
+    position: absolute; left: 14px; top: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none;
+  }
+  .tele-pill {
+    background: rgba(6,9,20,0.82); border: 1px solid rgba(167,139,250,0.3);
+    backdrop-filter: blur(8px); padding: 5px 10px; border-radius: 8px;
+    font-size: 11.5px; color: #e2e8f0;
+  }
+  .tele-pill b { color: #c4b5fd; }
+  .tele-pill.warn { border-color: rgba(239,68,68,0.5); color: #fecaca; }
+  .tele-pill.warn b { color: #f87171; }
+  .hud-bottom {
+    position: absolute; left: 14px; right: 14px; bottom: 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; pointer-events: none;
+  }
+  .hud-pill {
+    background: rgba(6,9,20,0.8); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 9px; font-size: 11.5px; color: var(--dim);
+  }
+  .hud-pill b { color: #f8fafc; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--r);
+    box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .side-head {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .side-head h2 { margin: 0; font-size: 14px; color: #f8fafc; }
+  .part-list {
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .part-item {
+    display: flex; align-items: center; gap: 9px; padding: 6px 9px; border-radius: 9px;
+    background: rgba(17,26,46,0.75); border: 1px solid transparent; cursor: pointer;
+    text-align: left; color: inherit; font-family: inherit; width: 100%; transition: all 0.14s ease;
+  }
+  .part-item:hover { background: var(--card-hover); border-color: rgba(167,139,250,0.3); }
+  .part-item.active { background: rgba(139,92,246,0.18); border-color: #a78bfa; }
+  .sw {
+    width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+    font-size: 11.5px; font-weight: 700; color: #050712; flex-shrink: 0;
+  }
+  .pm { min-width: 0; flex: 1; }
+  .pm .nm { font-size: 12.3px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pm .sb { font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag {
+    font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: rgba(148,163,184,0.12); color: #cbd5e1; flex-shrink: 0;
+  }
+  .tag.arc { background: rgba(139,92,246,0.22); color: #ddd6fe; }
+  .tag.hot { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .inspector { padding: 14px 16px 18px; flex: 1; overflow-y: auto; }
+  .inspector h3 { margin: 0 0 6px; font-size: 15px; color: #f8fafc; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .chip { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(139,92,246,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.35); }
+  .inspector p { margin: 0 0 9px; font-size: 12.6px; color: #cbd5e1; }
+  .kv {
+    display: grid; grid-template-columns: 70px 1fr; gap: 5px 10px; font-size: 12px;
+    padding: 9px 11px; background: rgba(5,7,18,0.65); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 10px;
+  }
+  .kv dt { color: var(--muted); font-weight: 600; }
+  .kv dd { margin: 0; color: #e2e8f0; }
+  .tip {
+    font-size: 12px; padding: 9px 11px; border-radius: 10px;
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); color: #fde68a;
+  }
+  .tip.danger { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.42); color: #fecaca; }
+
+  /* Lower sections */
+  section.block { margin-bottom: 28px; }
+  .sec-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .sec-head h2 { margin: 0; font-size: 19px; color: #f8fafc; }
+  .sec-head span { font-size: 12.5px; color: var(--dim); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 960px) { .grid-3 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+    padding: 15px 17px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 15px; color: #f8fafc; }
+  .card p { margin: 0; font-size: 12.7px; color: #cbd5e1; }
+  table.cmp {
+    width: 100%; border-collapse: collapse; font-size: 12.7px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden;
+  }
+  table.cmp th, table.cmp td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  table.cmp th { background: rgba(5,7,18,0.55); color: var(--dim); font-weight: 600; }
+  table.cmp tr:last-child td { border-bottom: none; }
+  .tb {
+    display: inline-block; font-size: 11.2px; font-weight: 600; color: #fdba74;
+    background: rgba(251,146,60,0.12); border: 1px solid rgba(251,146,60,0.38);
+    padding: 1px 6px; border-radius: 5px; margin-left: 4px;
+  }
+  section#references {
+    background: rgba(12,18,34,0.8); border: 1px solid var(--border); border-radius: var(--r);
+    padding: 16px 20px; font-size: 12.5px; color: var(--dim);
+  }
+  section#references h2 { margin: 0 0 10px; font-size: 15.5px; color: #f8fafc; }
+  section#references ol { margin: 0; padding-left: 20px; }
+  section#references li { margin-bottom: 6px; }
+  section#references li b { color: #e2e8f0; }
+  footer.note { margin-top: 14px; text-align: center; font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">概念方案预览 · 手办真电弧迷你特斯拉线圈 · 双金属定向引弧护漆架构</div>
+      <h1>真电弧比灯帅多了：手办底座藏板 + 口红尺寸真拉弧 3D 模型</h1>
+      <p>
+        按真实毫米比例还原 <b><code>Ø120 mm</code> 手办展示底座</b> + <b>藏板 <code>22 × 16 mm</code></b> + <b>口红线圈 <code>Ø18 × 58 mm</code></b> + <b>双金属定向引弧针</b>。
+        切换 <b>5V / 9V / 12V</b> 看电弧长度与发热差异，切 <b>定向引弧 / 自由电晕</b> 看如何让酷炫紫电弧<b>只劈在金属针之间、绝不烤焦手办漆面</b>！
+      </p>
+    </div>
+    <div class="badges">
+      <div class="badge">底座 <b>Ø120 × 18 mm</b></div>
+      <div class="badge">藏板 <b>22 × 16 mm</b></div>
+      <div class="badge">线圈 <b>Ø18 × 58 mm</b></div>
+      <div class="badge hot">⚠ <b>护漆核心：金属对金属引弧</b></div>
+    </div>
+  </header>
+
+  <section class="studio">
+    <div class="viewport">
+      <div class="toolbar">
+        <div class="grp">
+          <button class="ctrl active" data-view="iso">等轴测 3D</button>
+          <button class="ctrl" data-view="front">正视构图</button>
+          <button class="ctrl" data-view="arc">电弧特写</button>
+          <button class="ctrl" data-view="base">底座藏板</button>
+          <button class="ctrl" data-view="top">俯视安全距</button>
+        </div>
+        <div class="grp">
+          <button class="ctrl arc active" id="btnArc">⚡ 真电弧: 开</button>
+          <button class="ctrl active" id="btnTarget">引弧针: 开</button>
+          <button class="ctrl active" id="btnXray">底座透视</button>
+          <button class="ctrl active" id="btnFig">手办参考</button>
+          <button class="ctrl active" id="btnDims">尺寸</button>
+        </div>
+        <div class="grp">
+          <button class="ctrl volt" data-volt="5">5V 柔和</button>
+          <button class="ctrl volt active" data-volt="9">9V 甜点拉弧</button>
+          <button class="ctrl volt-hot" data-volt="12">12V 暴走警告</button>
+          <label class="slider-wrap">
+            <span>爆炸拆解</span>
+            <input type="range" id="explodeRange" min="0" max="100" value="0" />
+            <span id="explodeVal">0%</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="canvas-box">
+        <canvas id="scene"></canvas>
+        <div class="telemetry" id="telemetry"></div>
+        <div class="hud-bottom">
+          <div class="hud-pill"><b>操作：</b>左键拖拽旋转 · 滚轮缩放 · 切 <b>5V / 9V / 12V</b> 看真实电弧长度差异</div>
+          <div class="hud-pill"><b>提示：</b>本页为<b>真电弧方案概念 3D 预览</b>，还未生成 PCB（确认后可用 <code>lceda-native-flow</code> 建工程）</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="side-head">
+        <h2>手办拉弧架构拆解（点选聚焦）</h2>
+        <button class="ctrl" id="btnClear" style="padding:3px 8px;font-size:11px;">全览</button>
+      </div>
+      <div class="part-list" id="partList"></div>
+      <div class="inspector" id="inspector"></div>
+    </aside>
+  </section>
+
+  <!-- 3 core tricks to keep figurine safe while running REAL arcs -->
+  <section class="block">
+    <div class="sec-head">
+      <h2>一、又要“真电弧够帅”又不毁手办：必做的 3 个护漆工程诀窍</h2>
+      <span>绝不能让电弧直接贴着 PVC/ABS 涂装乱劈</span>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>1. 双金属「定向引弧针」（最关键！）</h3>
+        <p>在放电极对面 <code>10–14 mm</code> 处立一根细黄铜/不锈钢引弧针（接独立地或回流环）。尖端电场集中会把紫电弧<b>牢牢锁在两根金属针之间狂舞</b>，视觉上是炸裂的“闪电桥”，同时避免电弧乱蹿去舔手办头发和漆面！</p>
+      </div>
+      <div class="card">
+        <h3>2. 骨架必须用「陶瓷 / 石英管」，别用纸筒</h3>
+        <p>真电弧局部高温 + 强臭氧，纸筒和普通热缩管近顶部会碳化发黑甚至起烟。口红级 <code>Ø18×58 mm</code> 建议上<b>白刚玉陶瓷管 / 高硼硅玻璃管 / PTFE 管</b>，耐热绝缘且底座用 <b>M3 尼龙柱</b>架空散热。</p>
+      </div>
+      <div class="card">
+        <h3>3. 断续脉宽（音乐/呼吸）比常亮更帅更凉</h3>
+        <p>持续常亮电弧发热大、臭氧累积快；给驱动管栅极加一个超小 <b>NE555 / 小 MCU 断续调制（占空比 15–30%）</b>，既能让电弧跟着节奏“噼啪”闪得更粗更白、又能直接做成“<b>音乐特斯拉</b>”，还把发热压掉 2/3！</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Voltage comparison table -->
+  <section class="block">
+    <div class="sec-head">
+      <h2>二、5V / 9V / 12V 实操效果与发热对比（手办桌面场景估算）</h2>
+      <span>推荐 <b>9V PD/QC</b> 配金属引弧针做“颜值甜点区”</span>
+    </div>
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th>供电档位</th>
+          <th>功耗估测</th>
+          <th>电弧形态 / 长度</th>
+          <th>发热量 &amp; 散热</th>
+          <th>单次连续时长</th>
+          <th>手办安全评级</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>5V</b>（普通 USB-C）</td>
+          <td><code>~3–5 W</code></td>
+          <td>柔和紫白小电晕 / <code>3–6 mm</code>（拉弧需针尖靠得很近）</td>
+          <td>微温，底座大铺铜即可</td>
+          <td>≤ 5 分钟</td>
+          <td style="color:#34d399;font-weight:600;">最安全 · 几乎零臭氧</td>
+        </tr>
+        <tr>
+          <td><b>9V</b>（推荐甜点！）</td>
+          <td><code>~7–11 W</code></td>
+          <td><b>清脆跳跃紫蓝枝状弧 / <code>10–15 mm</code></b>（配合黄铜引弧针超帅！）</td>
+          <td>温热，需底座开散热孔 + 小铝片</td>
+          <td>≤ 2–3 分钟（脉冲模式更长）</td>
+          <td style="color:#c4b5fd;font-weight:600;">颜值/安全最佳平衡</td>
+        </tr>
+        <tr>
+          <td><b>12V</b>（暴走警告）</td>
+          <td><code>~12–18 W</code></td>
+          <td>粗亮白紫强弧 / <code>16–24 mm</code>，声音明显噼啪响</td>
+          <td>发烫快！必须铝散热片 + 敞开通风</td>
+          <td>≤ 45–90 秒</td>
+          <td style="color:#f87171;font-weight:600;">⚠ 仅建议远离塑料/短时秀</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Quick procurement & DIY search links -->
+  <section class="block">
+    <div class="sec-head">
+      <h2>三、如果真做出来，板外件怎么买 / 怎么整（官方搜索页，禁编单品 ID）</h2>
+      <span>整套手办真电弧改造辅料约 ¥25–45</span>
+    </div>
+    <table class="cmp">
+      <thead>
+        <tr><th>部件</th><th>建议规格</th><th>采购搜索 / 自己整（¥0）</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>骨架管</td>
+          <td><code>Ø18×60 mm</code> 刚玉陶瓷管 / 高硼硅玻璃管</td>
+          <td><a class="tb" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/search?q=18mm%20%E9%AB%98%E7%A1%BC%E7%A1%85%E7%8E%BB%E7%92%83%E7%AE%A1%2060mm">搜高硼硅玻璃管 ↗</a> 或 <a class="tb" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/search?q=%E5%88%9A%E7%8E%89%E9%99%B6%E7%93%B7%E7%AE%A1%20%E5%A4%96%E5%BE%8418mm">搜陶瓷管 ↗</a>（禁纸筒）</td>
+        </tr>
+        <tr>
+          <td>次级超细漆包线</td>
+          <td><code>Ø0.08–0.10 mm</code> <code>QA-1</code> 直焊型（<code>50g</code> ≈ <code>700m+</code>）</td>
+          <td><a class="tb" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/search?q=QA-1%200.1mm%20%E6%BC%86%E5%8C%85%E7%BA%BF%2050g%20%E7%9B%B4%E7%84%8A">搜 QA-1 0.1mm 直焊漆包线 ↗</a>（绕 550–650 匝）</td>
+        </tr>
+        <tr>
+          <td>初级线</td>
+          <td><code>Ø0.4–0.5 mm</code>（<code>24–26AWG</code> 硅胶线 / 漆包线）</td>
+          <td>DIY ¥0：废网线单股就是 <code>24AWG</code>！或 <a class="tb" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/search?q=24AWG%20%E7%A1%85%E8%83%B6%E7%BA%BF%201%E7%B1%B3">搜 24AWG 硅胶线 ↗</a></td>
+        </tr>
+        <tr>
+          <td>放电针 / 黄铜引弧针</td>
+          <td><code>Ø1–1.5 mm</code> 不锈钢缝衣针 / 黄铜棒 / 焊锡丝头</td>
+          <td>DIY ¥0：粗缝衣针 + 废铜丝折成弯钩；可选 <a class="tb" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/search?q=1.5mm%20%E9%BB%84%E9%93%9C%E6%A3%92%20%E5%AE%9E%E5%BF%83">搜黄铜棒 ↗</a></td>
+        </tr>
+        <tr>
+          <td>供电线（推荐 9V）</td>
+          <td>USB-C PD <b>9V</b> 诱骗线（或普通 5V 线）</td>
+          <td><a class="tb" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/search?q=USB-C%20PD%209V%20%E8%AF%B1%E9%AA%97%E7%BA%BF%20%E8%A3%B8%E7%BA%BF">搜 PD 9V 诱骗线 ↗</a></td>
+        </tr>
+        <tr>
+          <td>底座壳体</td>
+          <td><code>Ø120×18 mm</code> 双层亚克力圆座 + 散热孔</td>
+          <td>嘉立创 3D 打印 / 激光切割亚克力，或 <a class="tb" target="_blank" rel="noopener noreferrer" href="https://s.taobao.com/search?q=12cm%20%E6%89%8B%E5%8A%9E%E5%9C%86%E5%BD%A2%E4%BA%9A%E5%85%8B%E5%8A%9B%E5%BA%95%E5%BA%A7%20%E4%B8%AD%E7%A9%BA">搜中空圆形底座 ↗</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="references">
+    <h2>参考技术资料（官方编号，无编造 DOI）</h2>
+    <ol>
+      <li id="ref-1"><b>Infineon Technologies / International Rectifier.</b> <i>IRF540NPbF HEXFET Power MOSFET Datasheet</i>, 官方手册编号：<code>PD-94396</code>（100 V, 33 A；对比说明为何微型高频 1–1.5 MHz 建议改用更低 Q<sub>g</sub>、低 V<sub>gs(th)</sub> 的逻辑电平 N-MOS）。</li>
+      <li id="ref-2"><b>Vishay Semiconductors / JEDEC.</b> <i>1N4742A / MMSZ5242B 12V Zener Diode Datasheet</i>, 官方手册编号：<code>Doc. No. 85816</code>（栅源过压钳位保护参考）。</li>
+      <li id="ref-3"><b>USB Implementers Forum (USB-IF).</b> <i>USB Power Delivery Specification</i>（无 DOI，5 V / 9 V / 12 V 档位协商参考）。</li>
+      <li id="ref-4"><b>lceda-native-flow 已有基线工程（2026）.</b> <code>Case4_Tesla_Coil_Eco</code>（48 × 34 mm 双层原生板，冷启动 <code>sch=0 / pcb=0 / rat=0</code>），详见 <a href="case4_eco_3d_guide.html">case4_eco_3d_guide.html</a> 与 <a href="CASE4_TESLA_COIL_GUIDE.md">CASE4_TESLA_COIL_GUIDE.md</a>。</li>
+    </ol>
+  </section>
+  <footer class="note">离线单文件 3D 闪电等离子可视化引擎（纯 HTML5 Canvas，零外部 CDN）· 直接双击 <code>file://</code> 即可交互</footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const VOLT_CFG = {
+    5:  { label: '5V 柔和电晕', watt: '3–5 W', arcLen: '3–6 mm', temp: '微温 ~38℃', run: '≤ 5 min', branch: 2, jitter: 3.5, thick: 1.5, glow: 0.72, hot: false, freeLen: 12 },
+    9:  { label: '9V 甜点拉弧', watt: '7–11 W', arcLen: '10–15 mm', temp: '温热 ~52℃', run: '≤ 2–3 min', branch: 4, jitter: 6.2, thick: 2.3, glow: 1.0, hot: false, freeLen: 22 },
+    12: { label: '12V 暴走警告', watt: '12–18 W', arcLen: '16–24 mm', temp: '⚠ 烫 ~75℃+', run: '≤ 60 s', branch: 6, jitter: 9.2, thick: 3.0, glow: 1.32, hot: true, freeLen: 32 }
+  };
+
+  const PARTS = [
+    {
+      id: 'arc', short: '⚡', name: '尖端紫白电弧（真等离子弧）', sub: '金属针 → 黄铜引弧针定向跳弧', tag: '核心爽点', tagCls: 'arc', sw: '#a78bfa',
+      spec: '1.0–1.5 MHz · 分支紫白弧',
+      view: { yaw: 0.25, pitch: 0.16, dist: 118, tx: 22, ty: -6, tz: 88 },
+      desc: '把传统光滑顶球换成尖锐金属放电极，尖端局部电场畸变放大，就能甩出真实噼啪跳动的枝状紫白等离子电弧！',
+      where: '位于口红线圈顶部正上方（高度 ~86–98 mm），刻意远离手办头部与发丝 ≥22 mm。',
+      tip: '打开顶部「引弧针: 开」，电弧会被牢牢锁在两根金属针之间，既帅爆又不烤焦手办涂装；切到「引弧针: 关」可以看到自由发散的空气电晕。',
+      danger: false
+    },
+    {
+      id: 'needle', short: '针', name: '顶部放电针（不锈钢 / 钨针）', sub: 'Ø1.2 × 16 mm · 集中电场起弧', tag: '¥0 DIY', tagCls: '', sw: '#e2e8f0',
+      spec: 'Ø1.0–1.5 mm 金属尖针',
+      view: { yaw: 0.5, pitch: 0.2, dist: 110, tx: 30, ty: -6, tz: 82 },
+      desc: '一颗小金属法兰盖 + 一根粗缝衣针/不锈钢针。针越尖、起弧电压越低，同样 9V 供电能拉出明显更长的电弧。',
+      where: '垂直插在陶瓷/玻璃管正顶端，底部压接次级最上端去漆铜线。',
+      tip: '严禁直接用锡焊锡球当针头，高温电弧几秒就会把焊锡熔圆钝；缝衣针/回形针/不锈钢棒耐烧得多。',
+      danger: false
+    },
+    {
+      id: 'target', short: '地', name: '黄铜引弧针（护漆避雷针）', sub: '距放电针 12–15 mm · 锁死电弧路径', tag: '护漆关键', tagCls: 'hot', sw: '#f59e0b',
+      spec: 'Ø1.5 mm 黄铜棒 · 可弯折造型',
+      view: { yaw: 0.15, pitch: 0.18, dist: 125, tx: 16, ty: -6, tz: 82 },
+      desc: '很多玩家放手办不敢拉电弧就是怕烤漆。在放电针斜对面立一根优雅的细黄铜针（底端接底座 GND 回流），就能把闪电“导”在两根金属之间形成炫酷电弧桥。',
+      where: '插在手办侧后方底座孔内，上端弯折对准放电针（留 10–15 mm 气隙，可手动微调距离改变弧长！）。',
+      tip: '想要“手办法杖冒电”视觉效果，可以把引弧针做成黑色/金色装饰符文杆，正面看就像电弧悬浮在手办背后！',
+      danger: false
+    },
+    {
+      id: 'secondary', short: '次', name: '次级超细漆包线 + 陶瓷骨架', sub: 'Ø18 × 58 mm · Ø0.10mm 绕 550–650 匝', tag: '核心塔', tagCls: '', sw: '#fb923c',
+      spec: '陶瓷/石英管 + QA-1 0.10mm',
+      view: { yaw: 0.62, pitch: 0.28, dist: 145, tx: 28, ty: -4, tz: 48 },
+      desc: '只有一支口红大小！因为顶部要承受真电弧局部高温和臭氧，必须把普通纸筒换成白刚玉陶瓷管或高硼硅玻璃管。',
+      where: '竖立在手办右后侧绝缘台座上（离手办本体塑料至少 18–22 mm）。',
+      tip: '绕完刷一薄层透明绝缘清漆（别涂太厚）防止潮湿和匝间打火；底端细线穿进底座焊到驱动板反馈孔。',
+      danger: false
+    },
+    {
+      id: 'primary', short: '初', name: '初级粗线（3.5–4 匝）', sub: 'Ø0.5mm 硅胶线 · 留 2.5mm 空气隙', tag: '废网线¥0', tagCls: '', sw: '#38bdf8',
+      spec: '内径 Ø23 mm · 24–26 AWG',
+      view: { yaw: 0.72, pitch: 0.24, dist: 120, tx: 24, ty: -4, tz: 28 },
+      desc: '在口红线圈底部外侧松绕 3.5–4 圈，两头直接垂直穿入亚克力底座内部焊到微型驱动板上。',
+      where: '套在陶瓷管底部外侧（留 2.5 mm 空气隙避免击穿 MOS 管）。',
+      tip: '家里剪一截废网线抽出单股铜芯（就是 24AWG）直接绕，免刮漆又柔韧！不亮弧就断电对调这两根线。',
+      danger: false
+    },
+    {
+      id: 'pcb', short: '板', name: '藏板微型驱动 PCB（22 × 16 mm）', sub: '隐藏在 Ø120 底座内部 · 低 Qg 快管', tag: '底座内', tagCls: '', sw: '#10b981',
+      spec: '22 × 16 mm · 9V/5V USB-C',
+      view: { yaw: -0.45, pitch: 0.68, dist: 135, tx: 0, ty: 8, tz: 10 },
+      desc: '真正做到“外面完全看不见电路板”！整块 PCB 只有大拇指指甲盖大，全贴片封装直接螺丝锁在底座空腔里，USB-C 口从底座正后方伸出。',
+      where: '平放在 Ø120 mm 底座内部空腔（建议配一块小贴片铝片 + 底座后沿开散热缝）。',
+      tip: '若真要做 1–1.5 MHz 微型板，建议把 IRF540N 换成 60–100V 低 Qg 逻辑电平贴片快管（如 TO-252 / SOT-223），发热立降一半！',
+      danger: true
+    },
+    {
+      id: 'base', short: '座', name: 'Ø120×18 mm 中空展示底座', sub: '上层托手办 + 下腔藏 PCB 与散热孔', tag: '亚克力/3D', tagCls: '', sw: '#94a3b8',
+      spec: 'Ø120 × 18 mm 双层中空',
+      view: { yaw: -0.58, pitch: 0.34, dist: 235, tx: 0, ty: 0, tz: 28 },
+      desc: '和普通 1/7 比例手办圆座尺寸几乎一模一样！下层挖空藏驱动板与走线，背面开一条 USB-C 口和 4 条散热长孔。',
+      where: '最底部稳稳托住手办（左侧）与口红线圈塔（右后侧）。',
+      tip: '真电弧必须敞开摆放通风，不要盖封闭亚克力防尘罩长期通电（防臭氧腐蚀电镀件和热量积聚）。',
+      danger: false
+    }
+  ];
+
+  // ---------------- Sidebar ----------------
+  const partListEl = document.getElementById('partList');
+  const inspectorEl = document.getElementById('inspector');
+  const teleEl = document.getElementById('telemetry');
+  let selectedId = null;
+
+  const state = {
+    arcOn: true,
+    targetOn: true,
+    xray: true,
+    showFig: true,
+    showDims: true,
+    volt: 9,
+    explode: 0,
+    t: 0,
+    yaw: -0.46, pitch: 0.28, dist: 238, tx: 0, ty: 0, tz: 58,
+    tyaw: -0.46, tpitch: 0.28, tdist: 238, ttx: 0, tty: 0, ttz: 58
+  };
+
+  function updateTelemetry() {
+    const v = VOLT_CFG[state.volt];
+    teleEl.innerHTML = `
+      <div class="tele-pill">档位 <b>${v.label}</b></div>
+      <div class="tele-pill">估测弧长 <b>${state.arcOn ? v.arcLen : '0 mm（关）'}</b></div>
+      <div class="tele-pill">功耗 <b>${v.watt}</b></div>
+      <div class="tele-pill ${v.hot ? 'warn' : ''}">散热 / 时长 <b>${v.temp} · ${v.run}</b></div>
+      <div class="tele-pill">护漆状态 <b>${state.targetOn ? '✅ 金属针定向引弧' : '⚠ 自由电晕（需远离发丝）'}</b></div>
+    `;
+  }
+
+  function renderParts() {
+    partListEl.innerHTML = '';
+    PARTS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'part-item' + (selectedId === p.id ? ' active' : '');
+      b.innerHTML = `
+        <span class="sw" style="background:${p.sw}">${p.short}</span>
+        <span class="pm"><div class="nm">${p.name}</div><div class="sb">${p.sub}</div></span>
+        <span class="tag ${p.tagCls}">${p.tag}</span>
+      `;
+      b.addEventListener('click', () => {
+        selectedId = p.id;
+        renderParts(); renderInspector();
+        setCam(p.view);
+        document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
+      });
+      partListEl.appendChild(b);
+    });
+  }
+
+  function renderInspector() {
+    const p = PARTS.find(x => x.id === selectedId);
+    if (!p) {
+      inspectorEl.innerHTML = `
+        <h3>整体构图：能放手办上的真拉弧方案 <span class="chip">Ø120 mm 底座</span></h3>
+        <p>外面看就是一座正常的 <b>Ø120 mm 手办圆座</b> + 一根<b>口红大小（Ø18×58 mm）</b>的迷你高压柱；驱动板全藏在底座里面，只露一根 USB-C 线在背后。</p>
+        <dl class="kv">
+          <dt>起弧方式</dt><dd>尖锐金属放电针 → 弯折黄铜引弧针（双金属桥）</dd>
+          <dt>护漆间距</dt><dd>线圈与手办本体塑料保持 <b>≥ 20 mm</b> 净空</dd>
+          <dt>推荐档位</dt><dd><b>9V PD 甜点拉弧</b>（约 10–15 mm 紫白枝状弧）</dd>
+          <dt>注意</dt><dd>这是真电弧概念预览；要出 PCB 我可随时帮你建 <code>Case5_Figurine_Arc</code></dd>
+        </dl>
+        <div class="tip danger"><b>硬红线：</b>不要放封闭亚克力防尘盒里久开（臭氧会腐蚀电镀/金属漆且积热）；不要靠近触摸灯控芯片。</div>
+      `;
+      return;
+    }
+    inspectorEl.innerHTML = `
+      <h3>${p.name} <span class="chip">${p.spec}</span></h3>
+      <p>${p.desc}</p>
+      <dl class="kv"><dt>位置</dt><dd>${p.where}</dd></dl>
+      <div class="tip ${p.danger ? 'danger' : ''}"><b>${p.danger ? '发热与安全提示：' : '制作诀窍：'}</b>${p.tip}</div>
+    `;
+  }
+
+  // ---------------- Camera & Controls ----------------
+  const PRESETS = {
+    iso:   { yaw: -0.46, pitch: 0.28, dist: 238, tx: 0, ty: 0, tz: 58 },
+    front: { yaw: 0.0,   pitch: 0.06, dist: 228, tx: 0, ty: 0, tz: 62 },
+    arc:   { yaw: 0.24,  pitch: 0.16, dist: 112, tx: 22, ty: -6, tz: 88 },
+    base:  { yaw: -0.42, pitch: 0.65, dist: 158, tx: 0, ty: 6, tz: 12 },
+    top:   { yaw: -0.02, pitch: 1.44, dist: 230, tx: 0, ty: 0, tz: 45 }
+  };
+  function setCam(v) {
+    state.tyaw = v.yaw; state.tpitch = v.pitch; state.tdist = v.dist;
+    state.ttx = v.tx; state.tty = v.ty; state.ttz = v.tz;
+  }
+
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      setCam(PRESETS[btn.dataset.view]);
+    });
+  });
+  document.getElementById('btnClear').addEventListener('click', () => {
+    selectedId = null; renderParts(); renderInspector(); setCam(PRESETS.iso);
+  });
+  const btnArc = document.getElementById('btnArc');
+  btnArc.addEventListener('click', () => {
+    state.arcOn = !state.arcOn;
+    btnArc.classList.toggle('active', state.arcOn);
+    btnArc.textContent = state.arcOn ? '⚡ 真电弧: 开' : '⚡ 真电弧: 关';
+    updateTelemetry();
+  });
+  const btnTarget = document.getElementById('btnTarget');
+  btnTarget.addEventListener('click', () => {
+    state.targetOn = !state.targetOn;
+    btnTarget.classList.toggle('active', state.targetOn);
+    btnTarget.textContent = state.targetOn ? '引弧针: 开' : '引弧针: 关';
+    updateTelemetry();
+  });
+  const btnXray = document.getElementById('btnXray');
+  btnXray.addEventListener('click', () => {
+    state.xray = !state.xray;
+    btnXray.classList.toggle('active', state.xray);
+  });
+  const btnFig = document.getElementById('btnFig');
+  btnFig.addEventListener('click', () => {
+    state.showFig = !state.showFig;
+    btnFig.classList.toggle('active', state.showFig);
+  });
+  const btnDims = document.getElementById('btnDims');
+  btnDims.addEventListener('click', () => {
+    state.showDims = !state.showDims;
+    btnDims.classList.toggle('active', state.showDims);
+  });
+  document.querySelectorAll('[data-volt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-volt]').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      state.volt = parseInt(btn.dataset.volt, 10);
+      updateTelemetry();
+    });
+  });
+  const expR = document.getElementById('explodeRange');
+  const expV = document.getElementById('explodeVal');
+  expR.addEventListener('input', () => {
+    state.explode = parseFloat(expR.value) / 100;
+    expV.textContent = expR.value + '%';
+  });
+
+  // ---------------- 3D Canvas Engine ----------------
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let cw = 800, ch = 560, dpr = 1;
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    cw = Math.max(300, r.width); ch = Math.max(400, r.height);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  let dragging = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    state.tyaw += (e.clientX - lx) * 0.0085;
+    state.tpitch = Math.max(-0.08, Math.min(1.52, state.tpitch + (e.clientY - ly) * 0.0075));
+    lx = e.clientX; ly = e.clientY;
+  });
+  canvas.addEventListener('pointerup', () => dragging = false);
+  canvas.addEventListener('pointercancel', () => dragging = false);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    state.tdist = Math.max(65, Math.min(420, state.tdist * (e.deltaY > 0 ? 1.09 : 0.91)));
+  }, { passive: false });
+
+  let camPos = [0,0,0], bR = [1,0,0], bU = [0,0,1], bF = [0,1,0], fov = 620;
+  function updateCam() {
+    const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    camPos = [state.tx + state.dist * sy * cp, state.ty - state.dist * cy * cp, state.tz + state.dist * sp];
+    let fx = state.tx - camPos[0], fy = state.ty - camPos[1], fz = state.tz - camPos[2];
+    const fl = Math.hypot(fx, fy, fz) || 1;
+    bF = [fx/fl, fy/fl, fz/fl];
+    let rx = bF[1], ry = -bF[0], rl = Math.hypot(rx, ry) || 1;
+    bR = [rx/rl, ry/rl, 0];
+    bU = [bR[1]*bF[2]-bR[2]*bF[1], bR[2]*bF[0]-bR[0]*bF[2], bR[0]*bF[1]-bR[1]*bF[0]];
+    fov = Math.min(cw, ch) * 1.15;
+  }
+  function proj(x, y, z) {
+    const vx = x - camPos[0], vy = y - camPos[1], vz = z - camPos[2];
+    const cz = vx*bF[0] + vy*bF[1] + vz*bF[2];
+    if (cz <= 4) return null;
+    const s = fov / cz;
+    return { x: cw*0.5 + (vx*bR[0]+vy*bR[1]+vz*bR[2])*s, y: ch*0.55 - (vx*bU[0]+vy*bU[1]+vz*bU[2])*s, d: cz, s };
+  }
+  function pAlpha(id) {
+    if (!selectedId) return 1.0;
+    if (id === 'bg') return 0.45;
+    return id === selectedId ? 1.0 : 0.16;
+  }
+  function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+  function rgba(h, f, a) {
+    const [r,g,b] = hexRGB(h);
+    return `rgba(${Math.min(255,Math.round(r*f))},${Math.min(255,Math.round(g*f))},${Math.min(255,Math.round(b*f))},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
+  }
+  const L = [-0.42, -0.5, 0.76];
+  function ldot(nx, ny, nz) { const l = Math.hypot(nx,ny,nz)||1; return Math.max(0, (nx*L[0]+ny*L[1]+nz*L[2])/l); }
+
+  let prims = [];
+  function pushFace(pts, col, stroke, pid, a=1, ef=null) {
+    const pr = []; let ds = 0;
+    for (const pt of pts) { const p = proj(pt[0], pt[1], pt[2]); if (!p) return; pr.push(p); ds += p.d; }
+    const al = a * pAlpha(pid); if (al < 0.02) return;
+    let f = ef;
+    if (f === null) {
+      const u = [pts[1][0]-pts[0][0], pts[1][1]-pts[0][1], pts[1][2]-pts[0][2]];
+      const v = [pts[2][0]-pts[0][0], pts[2][1]-pts[0][1], pts[2][2]-pts[0][2]];
+      let nx = u[1]*v[2]-u[2]*v[1], ny = u[2]*v[0]-u[0]*v[2], nz = u[0]*v[1]-u[1]*v[0];
+      if (nx*((pts[0][0]+pts[2][0])*0.5-camPos[0]) + ny*((pts[0][1]+pts[2][1])*0.5-camPos[1]) + nz*((pts[0][2]+pts[2][2])*0.5-camPos[2]) > 0) { nx=-nx; ny=-ny; nz=-nz; }
+      f = 0.52 + 0.62 * ldot(nx, ny, nz);
+    }
+    prims.push({ d: ds/pr.length, t:'poly', pr, fill: rgba(col, f, al), stroke: stroke ? rgba(stroke, 1, al*0.85) : null });
+  }
+  function addBox(x0,y0,z0,x1,y1,z1,col,stroke,pid,a=1) {
+    const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+    [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[3,0,4,7]].forEach(q => pushFace(q.map(i=>v[i]), col, stroke, pid, a));
+  }
+  function addCyl(cx,cy,z0,z1,r,segs,col,pid,a=1,caps=true,inner=0,stroke=null) {
+    for (let i=0;i<segs;i++) {
+      const a0=i/segs*Math.PI*2, a1=(i+1)/segs*Math.PI*2;
+      const c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+      const lit=0.45+0.68*ldot(Math.cos((a0+a1)/2), Math.sin((a0+a1)/2), 0.25);
+      pushFace([[cx+r*c0,cy+r*s0,z0],[cx+r*c1,cy+r*s1,z0],[cx+r*c1,cy+r*s1,z1],[cx+r*c0,cy+r*s0,z1]], col, stroke, pid, a, lit);
+      if (inner>0) {
+        pushFace([[cx+inner*c0,cy+inner*s0,z1],[cx+r*c0,cy+r*s0,z1],[cx+r*c1,cy+r*s1,z1],[cx+inner*c1,cy+inner*s1,z1]], col, null, pid, a, 1.0);
+      }
+    }
+    if (caps && inner===0) {
+      const top=[], bot=[];
+      for (let i=0;i<segs;i++) { const an=i/segs*Math.PI*2; top.push([cx+r*Math.cos(an),cy+r*Math.sin(an),z1]); bot.push([cx+r*Math.cos(an),cy+r*Math.sin(an),z0]); }
+      pushFace(top, col, stroke, pid, a, 0.96); pushFace(bot, col, null, pid, a, 0.48);
+    }
+  }
+  function addSeg(p0,p1,rad,col,pid,a=1,bias=0) {
+    const A=proj(p0[0],p0[1],p0[2]), B=proj(p1[0],p1[1],p1[2]); if(!A||!B)return;
+    const al=a*pAlpha(pid); if(al<0.02)return;
+    prims.push({ d:(A.d+B.d)*0.5+bias, t:'seg', ax:A.x, ay:A.y, bx:B.x, by:B.y, w:Math.max(0.85,rad*(A.s+B.s)), col:rgba(col,1,al) });
+  }
+  function addPoly(pts,rad,col,pid,a=1,bias=0) {
+    for(let i=0;i<pts.length-1;i++) addSeg(pts[i],pts[i+1],rad,col,pid,a,bias);
+  }
+  function addBall(cx,cy,cz,r,col,pid,a=1) {
+    const p=proj(cx,cy,cz); if(!p)return; const al=a*pAlpha(pid); if(al<0.02)return;
+    prims.push({ d:p.d, t:'fn', draw:()=>{
+      const rad=Math.max(1.5, r*p.s);
+      const g=ctx.createRadialGradient(p.x-rad*0.32, p.y-rad*0.34, rad*0.1, p.x, p.y, rad);
+      g.addColorStop(0, rgba('#ffffff', 1, al*0.9));
+      g.addColorStop(0.35, rgba(col, 1.15, al));
+      g.addColorStop(1, rgba(col, 0.42, al));
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,Math.PI*2); ctx.fill();
+    }});
+  }
+
+  // Deterministic pseudo-random per frame bucket so lightning crackles briskly (~18Hz) without chaotic seizure flicker
+  function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  function buildLightning2D(ax, ay, bx, by, disp, depth, seed) {
+    let pts = [[ax, ay], [bx, by]];
+    for (let d = 0; d < depth; d++) {
+      const next = [pts[0]];
+      const scale = disp / Math.pow(1.88, d);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i], p1 = pts[i+1];
+        const mx = (p0[0]+p1[0])*0.5, my = (p0[1]+p1[1])*0.5;
+        const dx = p1[0]-p0[0], dy = p1[1]-p0[1];
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy/len, ny = dx/len;
+        const off = (hash(seed + d*31 + i*17) - 0.5) * 2 * scale;
+        next.push([mx + nx*off, my + ny*off]);
+        next.push(p1);
+      }
+      pts = next;
+    }
+    return pts;
+  }
+
+  function strokeLightning(pts, thick, alpha) {
+    const drawPath = (color, width, blur) => {
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (blur > 0) { ctx.shadowColor = '#8b5cf6'; ctx.shadowBlur = blur; }
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke(); ctx.restore();
+    };
+    drawPath(`rgba(56,189,248,${(alpha*0.35).toFixed(3)})`, thick * 4.2, 18);
+    drawPath(`rgba(167,139,250,${(alpha*0.88).toFixed(3)})`, thick * 2.1, 10);
+    drawPath(`rgba(245,243,255,${alpha.toFixed(3)})`, thick * 0.85, 0);
+  }
+
+  function drawGrid() {
+    ctx.save();
+    for (let x=-120;x<=120;x+=20) {
+      const a=proj(x,-100,0), b=proj(x,100,0);
+      if (a&&b) { ctx.strokeStyle = x===0 ? 'rgba(167,139,250,0.18)' : 'rgba(148,163,184,0.06)'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    }
+    for (let y=-100;y<=100;y+=20) {
+      const a=proj(-120,y,0), b=proj(120,y,0);
+      if (a&&b) { ctx.strokeStyle = y===0 ? 'rgba(167,139,250,0.18)' : 'rgba(148,163,184,0.06)'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  function buildScene() {
+    prims = [];
+    const ex = state.explode;
+    const zLid = 16.5 + ex * 22;
+    const zPcb = 4.0 + ex * 8;
+    const dzCoil = ex * 28;
+    const dzNeedle = ex * 52;
+    const dxPri = ex * 18;
+    const dxTarget = -ex * 16;
+
+    const coilX = 32, coilY = -4;
+    const figX = -20, figY = 4;
+
+    // --- 1. Display Base Ø120 x 18 mm (hollow cavity!) ---
+    const baseCol = state.xray ? '#1e293b' : '#111827';
+    const baseAlpha = state.xray ? 0.34 : 0.96;
+    // Lower rim + hollow floor
+    addCyl(0, 0, 0, 2.2, 60, 36, '#0f172a', 'base', state.xray ? 0.65 : 0.98, true);
+    addCyl(0, 0, 2.2, 16.5, 60, 36, baseCol, 'base', baseAlpha, false, 56, '#475569');
+    // Top acrylic lid plate
+    addCyl(0, 0, zLid, zLid + 2.5, 60, 36, '#1e293b', 'base', state.xray ? 0.28 : 0.95, true, 0, '#64748b');
+    // USB-C input jack at rear of base (+Y)
+    addBox(-4.6, 56.5, 5.2, 4.6, 62.5, 8.6, '#cbd5e1', '#475569', 'base');
+    addPoly([[0, 62.5, 6.9], [0, 74, 7.2], [8, 86, 4.0]], 1.4, '#334155', 'base'); // rear USB-C cable
+
+    // --- 2. Hidden Miniature Driver PCB (22 x 16 x 1.6 mm) ---
+    addBox(-11, 6, zPcb, 11, 22, zPcb + 1.8, '#059669', '#34d399', 'pcb', 1.0);
+    // Tiny SMD caps + MOSFET DPAK + copper heatsink strip
+    addBox(-5, 11, zPcb+1.6, 3, 18, zPcb+3.6, '#111827', '#94a3b8', 'pcb'); // MOSFET
+    addBox(-8, 18, zPcb+1.6, 6, 20.5, zPcb+10.5, '#cbd5e1', '#64748b', 'pcb'); // compact alu heat strip
+    addBox(-9, 8, zPcb+1.6, -5.5, 10.5, zPcb+2.8, '#b45309', null, 'pcb');
+    addBox(5, 9, zPcb+1.6, 8.5, 11.5, zPcb+2.8, '#b45309', null, 'pcb');
+    addBox(5, 13, zPcb+1.6, 7.5, 15, zPcb+2.6, state.arcOn ? '#38bdf8' : '#1e3a8a', null, 'pcb');
+    // Internal wires from PCB -> coil primary & secondary
+    addPoly([[11, 12, zPcb+1.2], [22, 4, zPcb+3], [coilX-10, coilY+4, zLid+2.5]], 0.55, '#38bdf8', 'primary', 0.9);
+    addPoly([[11, 9, zPcb+1.2], [24, -2, zPcb+3], [coilX-11, coilY-3, zLid+2.5]], 0.55, '#0284c7', 'primary', 0.9);
+
+    // --- 3. Sculptural Translucent Figurine Silhouette (1/7 scale stylized prop) ---
+    if (state.showFig) {
+      const fz = zLid + 2.5;
+      // Legs & boots
+      addCyl(figX-6.5, figY, fz, fz+34, 4.2, 12, '#334155', 'bg', 0.88);
+      addCyl(figX+6.5, figY-2, fz, fz+34, 4.2, 12, '#334155', 'bg', 0.88);
+      // Skirt/lower armor block
+      addCyl(figX, figY-1, fz+30, fz+52, 11.5, 16, '#475569', 'bg', 0.86);
+      // Torso
+      addCyl(figX, figY-1, fz+50, fz+78, 8.6, 14, '#64748b', 'bg', 0.9);
+      // Shoulder pauldrons
+      addBall(figX-10, figY-1, fz+74, 5.2, '#475569', 'bg', 0.88);
+      addBall(figX+10, figY-1, fz+74, 5.2, '#475569', 'bg', 0.88);
+      // Right arm gesturing gracefully toward the energy column (kept ≥18mm away!)
+      addPoly([[figX+10, figY-1, fz+72], [figX+19, figY-5, fz+66], [figX+26, figY-8, fz+72]], 2.6, '#64748b', 'bg', 0.9);
+      // Left arm down
+      addPoly([[figX-10, figY-1, fz+72], [figX-16, figY+2, fz+55], [figX-14, figY-3, fz+42]], 2.6, '#64748b', 'bg', 0.9);
+      // Head + stylized hair silhouette (cool translucent blue-violet sheen when arc is ON!)
+      addBall(figX, figY-1, fz+88, 9.2, '#cbd5e1', 'bg', 0.94);
+      addCyl(figX, figY+2.5, fz+82, fz+95, 9.6, 14, '#334155', 'bg', 0.72);
+    }
+
+    // --- 4. Lipstick-Sized Secondary Coil + Ceramic/Quartz Tube (Ø18 x 58 mm) ---
+    const cZ0 = zLid + 2.5 + dzCoil;
+    const cZ1 = cZ0 + 58;
+    // Insulating standoff ring
+    addCyl(coilX, coilY, zLid+2.5, cZ0+1.5, 10.6, 20, '#334155', 'secondary', 0.95);
+    // Ceramic tube
+    addCyl(coilX, coilY, cZ0, cZ1, 9.0, 22, '#e2e8f0', 'secondary', 0.96, false, 7.2);
+    // Dense copper enameled winding (Ø0.10mm)
+    addCyl(coilX, coilY, cZ0+3, cZ1-3, 9.25, 22, '#b45309', 'secondary', 0.98, false);
+    for (let i=0; i<=26; i++) {
+      const z = cZ0 + 3 + (i/26)*(52);
+      const ring = [];
+      for (let s=0; s<=18; s++) { const a=s/18*Math.PI*2; ring.push([coilX+9.45*Math.cos(a), coilY+9.45*Math.sin(a), z]); }
+      addPoly(ring, 0.16, i%4===0 ? '#fbbf24' : '#d97706', 'secondary', 0.78, -0.3);
+    }
+
+    // --- 5. Primary Coil (3.5 turns, Ø23mm, 2.5mm air gap) ---
+    const priPts = [];
+    for (let i=0; i<=72; i++) {
+      const f = i/72, a = Math.PI + f*3.5*Math.PI*2;
+      priPts.push([coilX + 11.7*Math.cos(a) + dxPri, coilY + 11.7*Math.sin(a), cZ0 + 4.5 + f*13.5]);
+    }
+    addPoly(priPts, 0.68, '#38bdf8', 'primary', 1.0, -0.6);
+
+    // --- 6. Top Sharp Discharge Needle ---
+    const nZ0 = cZ1 + dzNeedle - dzCoil*0.2;
+    addCyl(coilX, coilY, nZ0-1, nZ0+2.5, 9.6, 20, '#94a3b8', 'needle', 0.96, true);
+    addCyl(coilX, coilY, nZ0+2.5, nZ0+5.5, 2.6, 12, '#cbd5e1', 'needle', 0.98, true);
+    addPoly([[coilX, coilY, nZ0+5.5], [coilX, coilY, nZ0+20]], 0.72, '#e2e8f0', 'needle', 1.0);
+    const tipA = [coilX, coilY, nZ0 + 20];
+
+    // --- 7. Grounded Brass Arc-Target Rod ("护漆避雷针", mounted AWAY from figurine!) ---
+    const tipB = [coilX + 15 + ex*16, coilY - 1, nZ0 + 17];
+    if (state.targetOn) {
+      const rX = coilX + 23 + ex*16, rY = coilY - 2;
+      addPoly([
+        [rX, rY, zLid+2.5],
+        [rX, rY, nZ0 - 2],
+        [rX - 2, rY + 0.5, nZ0 + 12],
+        tipB
+      ], 0.95, '#f59e0b', 'target', 0.98);
+      addBall(tipB[0], tipB[1], tipB[2], 1.6, '#fde68a', 'target', 1.0);
+    }
+
+    // Painter sort solids
+    prims.sort((a, b) => b.d - a.d);
+    for (const p of prims) {
+      if (p.t === 'poly') {
+        ctx.beginPath(); ctx.moveTo(p.pr[0].x, p.pr[0].y);
+        for (let i=1;i<p.pr.length;i++) ctx.lineTo(p.pr[i].x, p.pr[i].y);
+        ctx.closePath(); ctx.fillStyle = p.fill; ctx.fill();
+        if (p.stroke) { ctx.strokeStyle = p.stroke; ctx.lineWidth = 0.75; ctx.stroke(); }
+      } else if (p.t === 'seg') {
+        ctx.strokeStyle = p.col; ctx.lineWidth = p.w; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.ax, p.ay); ctx.lineTo(p.bx, p.by); ctx.stroke();
+      } else if (p.t === 'fn') { p.draw(); }
+    }
+
+    // --- 8. REAL-TIME BRANCHING PLASMA ARCS (drawn post-sort with additive bloom!) ---
+    if (state.arcOn) {
+      const vc = VOLT_CFG[state.volt];
+      const bucket = Math.floor(state.t * 17);
+      const aP = proj(tipA[0], tipA[1], tipA[2]);
+      const bP = proj(tipB[0], tipB[1], tipB[2]);
+      if (aP) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const al = pAlpha('arc');
+        // Core ionization orb at discharge needle tip
+        const og = ctx.createRadialGradient(aP.x, aP.y, 0, aP.x, aP.y, (16 + vc.jitter*1.8) * aP.s * 0.25);
+        og.addColorStop(0, `rgba(255,255,255,${(0.92*al).toFixed(2)})`);
+        og.addColorStop(0.35, `rgba(167,139,250,${(0.55*vc.glow*al).toFixed(2)})`);
+        og.addColorStop(1, 'rgba(139,92,246,0)');
+        ctx.fillStyle = og; ctx.beginPath(); ctx.arc(aP.x, aP.y, Math.max(10, (16+vc.jitter*1.8)*aP.s*0.25), 0, Math.PI*2); ctx.fill();
+
+        if (state.targetOn && bP) {
+          // Main fierce anchored plasma bridge between metal electrodes!
+          const distPx = Math.hypot(bP.x-aP.x, bP.y-aP.y);
+          const disp = Math.max(4, distPx * 0.16 + vc.jitter);
+          const mainPts = buildLightning2D(aP.x, aP.y, bP.x, bP.y, disp, 4, bucket * 13);
+          strokeLightning(mainPts, vc.thick, 0.95 * al);
+
+          // Secondary dancing arc strand
+          const secPts = buildLightning2D(aP.x, aP.y, bP.x, bP.y, disp * 1.3, 4, bucket * 29 + 7);
+          strokeLightning(secPts, vc.thick * 0.55, 0.58 * al);
+
+          // Small side plasma forks off the main bridge
+          for (let k = 0; k < Math.min(3, Math.floor(vc.branch / 2)); k++) {
+            const idx = Math.floor((0.25 + 0.5 * hash(bucket*7 + k)) * (mainPts.length - 1));
+            const sPt = mainPts[idx];
+            const ang = -Math.PI*0.85 + hash(bucket*19 + k*5)*Math.PI*1.3;
+            const fl = (14 + vc.jitter*2.4) * (0.5 + 0.5*hash(bucket + k*11));
+            const fork = buildLightning2D(sPt[0], sPt[1], sPt[0]+Math.cos(ang)*fl, sPt[1]+Math.sin(ang)*fl, 5, 3, bucket*41+k);
+            strokeLightning(fork, vc.thick * 0.38, 0.65 * al);
+          }
+          // Glow on target brass tip
+          const tg = ctx.createRadialGradient(bP.x, bP.y, 0, bP.x, bP.y, 12);
+          tg.addColorStop(0, `rgba(255,255,255,${(0.75*al).toFixed(2)})`);
+          tg.addColorStop(1, 'rgba(167,139,250,0)');
+          ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(bP.x, bP.y, 12, 0, Math.PI*2); ctx.fill();
+        } else {
+          // Free branching air corona streamers!
+          for (let k = 0; k < vc.branch; k++) {
+            const ang = -Math.PI*0.98 + (k / Math.max(1, vc.branch-1)) * Math.PI * 0.96 + (hash(bucket+k*9)-0.5)*0.32;
+            const fl = (vc.freeLen + vc.jitter*2.2) * (0.62 + 0.45*hash(bucket*5+k*13)) * Math.min(1.5, aP.s * 0.28);
+            const ex2 = aP.x + Math.cos(ang)*fl, ey2 = aP.y + Math.sin(ang)*fl;
+            const st = buildLightning2D(aP.x, aP.y, ex2, ey2, 7 + vc.jitter, 4, bucket*17 + k*31);
+            strokeLightning(st, vc.thick * 0.62, 0.85 * al);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // --- 9. Dimensions & Callouts ---
+    if (state.showDims) {
+      const dim = (p1, p2, txt, col='#34d399', ox=0, oy=0) => {
+        const a=proj(...p1), b=proj(...p2); if(!a||!b) return;
+        ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.1; ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.setLineDash([]);
+        const mx=(a.x+b.x)/2+ox, my=(a.y+b.y)/2+oy;
+        ctx.font='600 11px "Microsoft YaHei", sans-serif';
+        const tw=ctx.measureText(txt).width;
+        ctx.fillStyle='rgba(5,7,18,0.88)'; ctx.strokeStyle=col;
+        ctx.beginPath(); ctx.roundRect(mx-tw/2-5, my-9, tw+10, 18, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt, mx, my);
+        ctx.restore();
+      };
+      dim([-60, -34, 1], [60, -34, 1], '底座 Ø120 mm', '#94a3b8', 0, 14);
+      dim([coilX+12, coilY, cZ0], [coilX+12, coilY, cZ1], '口红高 58 mm', '#fbbf24', 56, 20);
+      dim([figX+14, figY-3, fzSafe(zLid)], [coilX-9.5, coilY, fzSafe(zLid)], '护漆距 ≥20mm', '#f87171', -10, -24);
+      if (state.targetOn) dim(tipA, tipB, `电弧隙 ~${VOLT_CFG[state.volt].arcLen}`, '#c4b5fd', 0, -26);
+    }
+
+    function fzSafe(z) { return z + 52; }
+
+    // Labels
+    const lbls = [
+      { id:'arc', x:(tipA[0]+tipB[0])*0.5, y:(tipA[1]+tipB[1])*0.5, z:tipA[2]+6, ox:-42, oy:-36, text:'真·紫白等离子电弧', col:'#c4b5fd' },
+      { id:'target', x:coilX+22+ex*16, y:coilY-2, z:nZ0+4, ox:84, oy:-18, text:'黄铜引弧针（背向手办护漆）', col:'#fbbf24' },
+      { id:'secondary', x:coilX+9, y:coilY, z:cZ0+42, ox:96, oy:-16, text:'口红线圈 Ø18×58mm', col:'#fb923c' },
+      { id:'pcb', x:0, y:10, z:zPcb+2, ox:-92, oy:24, text:'藏板 22×16mm (底座内)', col:'#34d399' }
+    ];
+    ctx.save(); ctx.font='600 11px "Microsoft YaHei", sans-serif';
+    for (const lb of lbls) {
+      if (lb.id==='target' && !state.targetOn) continue;
+      if (lb.id==='arc' && !state.arcOn) continue;
+      const p = proj(lb.x, lb.y, lb.z); if(!p) continue;
+      const al = (selectedId && selectedId !== lb.id) ? 0.22 : 0.96;
+      const tw = ctx.measureText(lb.text).width;
+      const bx = Math.max(8, Math.min(cw-tw-18, p.x+lb.ox-tw/2-6));
+      const by = Math.max(46, Math.min(ch-52, p.y+lb.oy-10));
+      ctx.strokeStyle = rgba(lb.col, 1, al*0.7); ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(bx+tw/2+6, by+10); ctx.stroke();
+      ctx.fillStyle = `rgba(5,7,18,${(0.86*al).toFixed(2)})`; ctx.strokeStyle = rgba(lb.col, 1, al*0.55);
+      ctx.beginPath(); ctx.roundRect(bx, by, tw+12, 20, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rgba(lb.col, 1, al); ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText(lb.text, bx+6, by+10);
+    }
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - last)/1000); last = ts; state.t += dt;
+    const k = Math.min(1, dt * 8.5);
+    state.yaw += (state.tyaw - state.yaw)*k; state.pitch += (state.tpitch - state.pitch)*k;
+    state.dist += (state.tdist - state.dist)*k; state.tx += (state.ttx - state.tx)*k;
+    state.ty += (state.tty - state.ty)*k; state.tz += (state.ttz - state.tz)*k;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    updateCam(); drawGrid(); buildScene();
+    requestAnimationFrame(tick);
+  }
+
+  renderParts(); renderInspector(); updateTelemetry();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

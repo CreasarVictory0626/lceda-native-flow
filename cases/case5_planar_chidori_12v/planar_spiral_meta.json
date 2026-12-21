@@ -1,0 +1,54 @@
+{
+  "board_mm": 65.0,
+  "layers": 4,
+  "secondary": {
+    "layers_used": [
+      "L1 Top",
+      "L2 Inner1",
+      "L3 Inner2"
+    ],
+    "r_in_mm": 5.5,
+    "r_out_mm": 29.0,
+    "track_width_mm": 0.127,
+    "spacing_mm": 0.127,
+    "turns_per_layer": 92,
+    "total_turns": 276,
+    "flux_direction": "CCW (+Z additive on all 3 layers)",
+    "inductance_uH": 2273.7,
+    "copper_length_m": 29.9,
+    "rdc_ohm_est": 173.6,
+    "f0_mhz_7to9pf": [
+      1.11,
+      1.26
+    ]
+  },
+  "primary": {
+    "layer": "L4 Bottom",
+    "turns": 3,
+    "r_in_mm": 25.0,
+    "r_out_mm": 29.8,
+    "track_width_mm": 1.2,
+    "hv_clearance_mm": 19.5
+  },
+  "mounting": {
+    "center_hv_hole_mm": 3.0,
+    "corner_m3_holes_mm": [
+      [
+        4.5,
+        4.5
+      ],
+      [
+        60.5,
+        4.5
+      ],
+      [
+        4.5,
+        60.5
+      ],
+      [
+        60.5,
+        60.5
+      ]
+    ]
+  }
+}
